@@ -102,6 +102,13 @@ export type DashboardMaintenance = {
 }
 
 /** Owner notes still open (reminded every day), and the ones checked as done. */
+/** The store, over its active items: how many, low in some store, and with no stock at all. */
+export type DashboardStore = {
+  itemCount: number
+  lowCount: number
+  outCount: number
+}
+
 export type DashboardOwnerNotes = {
   open: number
   done: number
@@ -142,6 +149,7 @@ export type DashboardSummary = {
   ownerNotes: DashboardOwnerNotes | null
   foremanMissions: DashboardForemanMissions | null
   payments: DashboardPayments | null
+  store: DashboardStore | null
   generatedAt: string
 }
 
@@ -157,6 +165,7 @@ export function dashboardHasAnySection(summary: DashboardSummary): boolean {
     summary.ownerNotes !== null ||
     summary.foremanMissions !== null ||
     summary.payments !== null ||
+    summary.store !== null ||
     summary.byArea !== null ||
     summary.topContractors !== null ||
     summary.openWorks !== null ||

@@ -33,6 +33,7 @@ const empty: DashboardSummary = {
   ownerNotes: null,
   foremanMissions: null,
   payments: null,
+  store: null,
   generatedAt: "2026-11-21T08:00:00.000Z",
 }
 
@@ -78,5 +79,17 @@ describe("DashboardSummarySection", () => {
 
     const open = screen.getByRole("link", { name: /Open works \(not done\)/ })
     expect(open.textContent).toMatch(/4/)
+  })
+
+  it("shows the store items low on stock, and opens the store on them", () => {
+    renderSummary({
+      ...empty,
+      store: { itemCount: 42, lowCount: 3, outCount: 1 },
+    })
+
+    const card = screen.getByRole("link", { name: /Store items low on stock/ })
+    expect(card.textContent).toMatch(/3/)
+    expect(card.textContent).toMatch(/Of 42 items · 1 out of stock/)
+    expect(card.getAttribute("href")).toBe("/store?view=low")
   })
 })

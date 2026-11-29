@@ -1,8 +1,9 @@
 import { CalendarDays, LogOut } from "lucide-react"
-import { useLocation, useNavigate } from "react-router"
+import { matchPath, useLocation, useNavigate } from "react-router"
 import { useTranslation } from "react-i18next"
 import { useLogoutMutation, useMeQuery } from "@/features/auth/api"
 import NotificationBell from "@/features/notifications/components/NotificationBell"
+import { useVillaQuery } from "@/features/villas/api"
 import { cn } from "../lib/cn"
 import { useUiStore } from "../lib/store"
 import { IconButton } from "../ui/Button"
@@ -19,6 +20,12 @@ function CurrentPage() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const found = findNavItem(pathname)
+  // On a villa's page the name says which villa: "Villas - V-12".
+  const villaId =
+    found?.item.key === "villas"
+      ? matchPath("/villas/:id", pathname)?.params.id
+      : undefined
+  const villa = useVillaQuery(villaId).data
   if (!found) return null
   const PageIcon = NAV_ICONS[found.item.key]
   return (
@@ -34,6 +41,7 @@ function CurrentPage() {
         </p>
         <p className="truncate text-[15px] font-semibold tracking-tight">
           {t(`nav.${found.item.key}`)}
+          {villaId && villa && ` - ${villa.villaNumber}`}
         </p>
       </div>
     </div>

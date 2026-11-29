@@ -12,7 +12,7 @@ import {
   TableRow,
 } from "@/shared/ui/table"
 import type { StoreItem, StoreMovementKind } from "../api"
-import { formatQuantity, unitLabel } from "../lib/storeFormat"
+import { formatKwd, formatQuantity, unitLabel } from "../lib/storeFormat"
 import { StoreCategoryBadge, StoreStockBadge } from "./StoreBadges"
 import ColoredItemName from "./ColoredItemName"
 
@@ -48,7 +48,7 @@ export default function StoreItemsTable({
   onDelete,
 }: Props) {
   const { t } = useTranslation()
-  const columnCount = 7
+  const columnCount = 8
 
   return (
     <div className="list-surface overflow-hidden">
@@ -73,6 +73,7 @@ export default function StoreItemsTable({
               sort={sort}
               onSort={onSort}
             />
+            <TableHead className="px-4 py-2.5">{t("store.value")}</TableHead>
             <TableHead className="px-4 py-2.5">
               {t("store.minQuantity")}
             </TableHead>
@@ -154,6 +155,9 @@ export default function StoreItemsTable({
                           })}
                         </span>
                       ))}
+                  </TableCell>
+                  <TableCell className="px-4 py-3 text-sm tabular-nums">
+                    {formatKwd(item.valueMinor)}
                   </TableCell>
                   <TableCell className="px-4 py-3 text-sm tabular-nums text-muted-foreground">
                     {item.minQuantity == null

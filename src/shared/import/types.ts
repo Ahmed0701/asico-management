@@ -15,7 +15,7 @@ export type ImportReport = {
   truncated: boolean
 }
 
-export type ImportResourceId = "villas" | "contractors" | "open-works" | "daily-reports" | "small-works" | "site-reports" | "daily-labour" | "material-deliveries" | "payments" | "previous-payments" | "store"
+export type ImportResourceId = "villas" | "contractors" | "open-works" | "daily-reports" | "small-works" | "site-reports" | "daily-labour" | "material-deliveries" | "payments" | "previous-payments" | "store" | "store-item-names"
 
 export type ImportResourceConfig = {
   id: ImportResourceId
@@ -98,6 +98,13 @@ export const IMPORT_RESOURCES: Record<ImportResourceId, ImportResourceConfig> =
       templateFallbackFilename: "previous-payments-import-template.xlsx",
     },
     // The store's import goes into one store: the page adds ?warehouseId= to importPath.
+    "store-item-names": {
+      id: "store-item-names",
+      templatePath: "/store/item-names/import/template",
+      importPath: "/store/item-names/import",
+      listPath: "/item-reference",
+      templateFallbackFilename: "items-import-template.xlsx",
+    },
     store: {
       id: "store",
       templatePath: "/store/import/template",

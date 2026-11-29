@@ -1,4 +1,5 @@
 import i18n from "@/shared/i18n"
+import { formatBudgetDisplay } from "@/features/villas/api/budget"
 
 /** A stock quantity with at most two decimals, in western digits, e.g. "1,250.5". */
 export function formatQuantity(value: number): string {
@@ -20,4 +21,14 @@ export function formatChange(value: number): string {
   return `${
     value > 0 ? "+" : value < 0 ? "-" : ""
   }${formatQuantity(Math.abs(value))}`
+}
+
+/** An amount in KWD fils, as money ("KWD 1,250.500"); "-" for none. */
+export function formatKwd(minor: number | null | undefined): string {
+  if (minor == null) return "-"
+  return formatBudgetDisplay(
+    minor,
+    "KWD",
+    i18n.language === "ar" ? "ar-u-nu-latn" : "en-GB",
+  )
 }

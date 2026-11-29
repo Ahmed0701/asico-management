@@ -25,12 +25,14 @@ import {
   type StoreMovement,
   type StoreMovementKind,
 } from "../api"
+import StoreCountModal from "../components/StoreCountModal"
 import StoreItemFormModal from "../components/StoreItemFormModal"
 import StoreItemsPanel from "../components/StoreItemsPanel"
 import StoreMovementModal, {
   type StoreMovementPreset,
 } from "../components/StoreMovementModal"
 import StoreMovementsPanel from "../components/StoreMovementsPanel"
+import StoreReportsPanel from "../components/StoreReportsPanel"
 import StoreSummaryTiles from "../components/StoreSummaryTiles"
 import { formatChange, unitLabel } from "../lib/storeFormat"
 import { useStoreParams } from "../lib/useStoreParams"
@@ -79,6 +81,7 @@ export default function StorePage() {
   const [undoing, setUndoing] = useState<StoreMovement | null>(null)
   const [moving, setMoving] = useState<StoreMovementPreset | null>(null)
   const [importOpen, setImportOpen] = useState(false)
+  const [countOpen, setCountOpen] = useState(false)
 
   // The export is of the tab on screen, in the store on screen, with its filters and sort.
   const onExport = useCallback(
@@ -158,6 +161,16 @@ export default function StorePage() {
                   {t(button.label)}
                 </Button>
               ))}
+            {canMove && storeId && (
+              <Button
+                type="button"
+                size="sm"
+                icon="check"
+                onClick={() => setCountOpen(true)}
+              >
+                {t("store.stockCount")}
+              </Button>
+            )}
             {canImport && storeId && (
               <Button
                 type="button"
@@ -168,11 +181,13 @@ export default function StorePage() {
                 {t("store.import")}
               </Button>
             )}
-            <ListExportMenu
-              total={exportQuery.data?.meta.total}
-              listLoading={exportQuery.isLoading}
-              onExport={onExport}
-            />
+            {tab !== "reports" && (
+              <ListExportMenu
+                total={exportQuery.data?.meta.total}
+                listLoading={exportQuery.isLoading}
+                onExport={onExport}
+              />
+            )}
             {canCreate && (
               <Button
                 type="button"
@@ -204,6 +219,7 @@ export default function StorePage() {
         tabs={[
           { id: "stock", label: t("store.tabs.stock") },
           { id: "movements", label: t("store.tabs.movements") },
+          { id: "reports", label: t("store.tabs.reports") },
         ]}
       />
       {apiError && (
@@ -237,6 +253,8 @@ export default function StorePage() {
           }}
           onDelete={setDeleting}
         />
+      ) : tab === "reports" ? (
+        <StoreReportsPanel storeId={storeId} />
       ) : (
         <StoreMovementsPanel
           params={movements}
@@ -253,6 +271,12 @@ export default function StorePage() {
         item={editing}
         defaultWarehouseId={storeId}
         onClose={() => setFormOpen(false)}
+      />
+      <StoreCountModal
+        open={countOpen}
+        warehouseId={storeId}
+        storeName={store?.name ?? ""}
+        onClose={() => setCountOpen(false)}
       />
       <StoreMovementModal preset={moving} onClose={() => setMoving(null)} />
       {storeId && (

@@ -1,9 +1,5 @@
 import { z } from "zod"
-import {
-  STORE_CATEGORIES,
-  STORE_FACTORY_CATEGORIES,
-  STORE_MOVEMENT_KINDS,
-} from "./api"
+import { STORE_CATEGORIES, STORE_MOVEMENT_KINDS } from "./api"
 
 // A quantity typed in a field: empty, or a number of 0 or more with at most two decimals (as the server checks it).
 const QUANTITY = /^\d{1,10}(\.\d{1,2})?$/
@@ -33,6 +29,13 @@ export const storeItemFormSchema = z
       .min(1, "validation.required")
       .max(20, "store.errors.unitLength"),
     minQuantity: quantityText(),
+    // The price of one unit, in KWD: empty, or up to 3 decimals (fils).
+    unitPrice: z
+      .string()
+      .trim()
+      .refine((value) => value === "" || /^\d{1,7}(\.\d{1,3})?$/.test(value), {
+        message: "store.errors.price",
+      }),
     openingQuantity: quantityText(),
     // The store the opening stock is in.
     openingWarehouseId: z.string(),
@@ -68,7 +71,8 @@ export const storeFactoryFormSchema = z.object({
     .trim()
     .min(1, "validation.required")
     .max(80, "store.errors.factoryNameLength"),
-  category: z.enum(STORE_FACTORY_CATEGORIES),
+  // A new factory is a wire factory.
+  category: z.literal("WIRE"),
 })
 
 export const storeItemNameFormSchema = z
@@ -97,6 +101,19 @@ export type StoreItemNameFormValues = z.infer<typeof storeItemNameFormSchema>
 
 export type StoreFactoryFormValues = z.infer<typeof storeFactoryFormSchema>
 
+// A supplier: its name (unique on the server, whatever its case), and a phone and notes if known.
+export const storeSupplierFormSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "validation.required")
+    .max(120, "store.errors.textLength"),
+  phone: z.string().trim().max(40, "store.errors.textLength"),
+  notes: z.string().trim().max(1000, "store.errors.textLength"),
+})
+
+export type StoreSupplierFormValues = z.infer<typeof storeSupplierFormSchema>
+
 export const storeMovementFormSchema = z
   .object({
     itemId: z.string().min(1, "store.errors.pickItem"),
@@ -106,6 +123,7 @@ export const storeMovementFormSchema = z
     kind: z.enum(STORE_MOVEMENT_KINDS),
     quantity: quantityText("store.errors.quantity"),
     villaId: z.string(),
+    supplierId: z.string(),
     party: z.string().trim().max(120, "store.errors.textLength"),
     reference: z.string().trim().max(60, "store.errors.textLength"),
     note: z.string().trim().max(1000, "store.errors.textLength"),

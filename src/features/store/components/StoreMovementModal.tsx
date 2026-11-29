@@ -19,6 +19,7 @@ import {
   STORE_MOVEMENT_KINDS,
   useCreateStoreMovementMutation,
   useStoreItemOptionsQuery,
+  useStoreSuppliersQuery,
   useStoreWarehousesQuery,
   type StoreMovementKind,
 } from "../api"
@@ -75,6 +76,7 @@ function Inner({
   const items = useStoreItemOptionsQuery()
   const warehouses = useStoreWarehousesQuery()
   const villas = useVillaOptionsQuery()
+  const suppliers = useStoreSuppliersQuery(preset.kind === "RECEIVE")
   const create = useCreateStoreMovementMutation()
   const idempotency = useIdempotencyKey(true)
   const [formError, setFormError] = useState<string | null>(null)
@@ -87,6 +89,7 @@ function Inner({
       kind: preset.kind,
       quantity: "",
       villaId: preset.villaId ?? "",
+      supplierId: "",
       party: "",
       reference: "",
       note: "",
@@ -133,7 +136,15 @@ function Inner({
           quantity: Number(values.quantity),
           villaId:
             values.kind === "ISSUE" && values.villaId ? values.villaId : null,
-          party: values.party.trim() || null,
+          supplierId:
+            values.kind === "RECEIVE" && values.supplierId
+              ? values.supplierId
+              : null,
+          // A picked supplier's name goes in on the server; the field is for one not in the list.
+          party:
+            values.kind === "RECEIVE" && values.supplierId
+              ? null
+              : values.party.trim() || null,
           reference: values.reference.trim() || null,
           note: values.note.trim() || null,
           movedOn: values.movedOn || undefined,
@@ -160,6 +171,11 @@ function Inner({
   const itemOptions = (items.data ?? []).map((option) => ({
     value: option.id,
     label: withFactory(option.name, option.factory),
+  }))
+  const supplierId = form.watch("supplierId")
+  const supplierOptions = (suppliers.data ?? []).map((supplier) => ({
+    value: supplier.id,
+    label: supplier.name,
   }))
   const villaOptions = (villas.data ?? []).map((villa) => ({
     value: villa.id,
@@ -305,17 +321,32 @@ function Inner({
               clearable
             />
           )}
+          {kind === "RECEIVE" && (
+            <FormSearchSelectField
+              control={form.control}
+              name="supplierId"
+              label={t("store.supplierFromList")}
+              options={supplierOptions}
+              loading={suppliers.isLoading}
+              placeholder={t("store.pickSupplier")}
+              clearable
+            />
+          )}
           {kind !== "ADJUST" && kind !== "TRANSFER" && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormTextField
-                control={form.control}
-                name="party"
-                label={
-                  kind === "RECEIVE" ? t("store.supplier") : t("store.receiver")
-                }
-                maxLength={120}
-                dir="auto"
-              />
+              {!(kind === "RECEIVE" && supplierId) && (
+                <FormTextField
+                  control={form.control}
+                  name="party"
+                  label={
+                    kind === "RECEIVE"
+                      ? t("store.supplier")
+                      : t("store.receiver")
+                  }
+                  maxLength={120}
+                  dir="auto"
+                />
+              )}
               <FormTextField
                 control={form.control}
                 name="reference"

@@ -226,6 +226,19 @@ export default function DashboardSummarySection({
             })}
           />
         )}
+        {data.store && (
+          <DashboardLinkCard
+            to={dashboardLinks.storeLow()}
+            label={t("dashboard.storeLow")}
+            tone="amber"
+            icon="alert"
+            value={formatDashboardCount(data.store.lowCount)}
+            help={t("dashboard.storeLowHelp", {
+              items: formatDashboardCount(data.store.itemCount),
+              out: formatDashboardCount(data.store.outCount),
+            })}
+          />
+        )}
         {data.ownerNotes && (
           <DashboardLinkCard
             to={dashboardLinks.ownerNotes()}

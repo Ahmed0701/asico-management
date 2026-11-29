@@ -388,7 +388,9 @@
       "noPayments": "لم تتم أي دفعة في آخر 6 أشهر."
     },
     "monthlyPayments": "الدفعات الشهرية",
-    "monthlyPaymentsHelp": "المستحق الآن · المقاولون: {{contractors}} · الفلل: {{villas}}"
+    "monthlyPaymentsHelp": "المستحق الآن · المقاولون: {{contractors}} · الفلل: {{villas}}",
+    "storeLow": "أصناف رصيدها منخفض",
+    "storeLowHelp": "من {{items}} صنف · {{out}} نفد"
   },
   "contractors": {
     "title": "المقاولون",
@@ -1050,12 +1052,14 @@
     "subtitle": "رصيد الأسلاك والعلب وباقي المواد، وكل استلام وصرف وجرد.",
     "tabs": {
       "stock": "الرصيد",
-      "movements": "الحركات"
+      "movements": "الحركات",
+      "reports": "التقارير"
     },
     "summary": {
       "itemCount": "أصناف المخزن",
       "lowCount": "رصيد منخفض",
-      "outCount": "نفد من المخزن"
+      "outCount": "نفد من المخزن",
+      "valueMinor": "قيمة المخزن"
     },
     "categories": {
       "WIRE": "سلك",
@@ -1150,7 +1154,8 @@
       "pickFactory": "اختر المصنع",
       "factoryNameLength": "من 1 إلى 80 حرفا",
       "pickStore": "اختر المخزن",
-      "transferTarget": "اختر المخزن الآخر"
+      "transferTarget": "اختر المخزن الآخر",
+      "price": "أدخل السعر بالدينار، بحد أقصى 3 أرقام عشرية"
     },
     "factory": "المصنع",
     "pickFactory": "اختر المصنع",
@@ -1211,7 +1216,62 @@
     "deleteFactoryTitle": "حذف المصنع",
     "deleteFactoryBody": "حذف المصنع {{name}}؟ لا يمكن حذف مصنع تأتي منه أصناف: اختر لها مصنعا آخر أولا.",
     "editFactoryOf": "تعديل اسم {{name}}",
-    "factoryRenamed": "تم تغيير اسم المصنع إلى {{name}}"
+    "factoryRenamed": "تم تغيير اسم المصنع إلى {{name}}",
+    "stockCount": "جرد المخزن",
+    "countTitle": "جرد مخزن {{store}}",
+    "countHint": "اكتب الكمية التي عددتها لكل صنف. اترك الحقل فارغا للصنف الذي لم تعده. يتم تصحيح الأصناف التي تختلف كميتها عن الرصيد فقط.",
+    "countSave": "حفظ الجرد",
+    "countedOf": "الكمية المعدودة من {{name}}",
+    "countNotePlaceholder": "ملاحظة (اختياري)، مثل جرد نوفمبر",
+    "countInvalid": "كمية {{name}} ليست رقما 0 أو أكثر بحد أقصى رقمين عشريين",
+    "countEmpty": "اكتب كمية صنف واحد على الأقل",
+    "countSaved": "تم حفظ الجرد: تصحيح {{adjusted}}، بدون تغيير {{unchanged}}",
+    "unitPrice": "سعر الوحدة (د.ك)",
+    "value": "القيمة",
+    "villaValue": "المصروف لهذه الفيلا: {{value}}",
+    "villaUnpriced_one": "({{count}} صرف بدون سعر)",
+    "villaUnpriced_other": "({{count}} صرف بدون سعر)",
+    "villaUnpriced_zero": "({{count}} صرف بدون سعر)",
+    "villaUnpriced_two": "({{count}} صرف بدون سعر)",
+    "villaUnpriced_few": "({{count}} صرف بدون سعر)",
+    "villaUnpriced_many": "({{count}} صرف بدون سعر)",
+    "suppliers": "الموردين",
+    "supplierName": "اسم المورد",
+    "supplierPhone": "الهاتف",
+    "addSupplier": "إضافة مورد",
+    "noSuppliers": "لا يوجد موردين بعد",
+    "supplierAdded": "تمت إضافة {{name}}",
+    "supplierSaved": "تم حفظ {{name}}",
+    "supplierDeleted": "تم حذف {{name}}",
+    "editSupplierOf": "تعديل {{name}}",
+    "deleteSupplierOf": "حذف {{name}}",
+    "deleteSupplierTitle": "حذف المورد",
+    "deleteSupplierBody": "حذف {{name}}؟ الاستلامات المسجلة باسمه تبقى كما هي.",
+    "supplierFromList": "المورد (من القائمة)",
+    "pickSupplier": "اختر المورد",
+    "receiptCount_zero": "{{count}} استلام",
+    "receiptCount_one": "{{count}} استلام",
+    "receiptCount_two": "{{count}} استلام",
+    "receiptCount_few": "{{count}} استلام",
+    "receiptCount_many": "{{count}} استلام",
+    "receiptCount_other": "{{count}} استلام",
+    "reportFrom": "من",
+    "reportTo": "إلى",
+    "reportByItem": "حسب الصنف",
+    "reportByVilla": "حسب الفيلا",
+    "reportReceived": "المستلم",
+    "reportIssued": "المصروف",
+    "reportIssues": "مرات الصرف",
+    "reportIssuedValueColumn": "قيمة المصروف",
+    "reportIssuedValue": "المصروف: {{value}}",
+    "reportReceivedValue": "المستلم: {{value}}",
+    "reportEmpty": "لا يوجد استلام أو صرف في هذه الفترة.",
+    "reportUnpriced_zero": "({{count}} حركة بدون سعر)",
+    "reportUnpriced_one": "({{count}} حركة بدون سعر)",
+    "reportUnpriced_two": "({{count}} حركة بدون سعر)",
+    "reportUnpriced_few": "({{count}} حركة بدون سعر)",
+    "reportUnpriced_many": "({{count}} حركة بدون سعر)",
+    "reportUnpriced_other": "({{count}} حركة بدون سعر)"
   },
   "foremanMissions": {
     "title": "مهام الفورمن",
@@ -2504,6 +2564,11 @@
         "title": "استيراد أصناف المخزن",
         "description": "حمّل القالب، واملأ الأصناف والكمية المستلمة، وافحص الملف، ثم استورد. الصنف الجديد يحتاج فئته، ومصنع السلك أو العلبة.",
         "backToList": "العودة إلى المخزن"
+      },
+      "store-item-names": {
+        "title": "استيراد الأصناف",
+        "description": "حمّل القالب، واملأ الأصناف (الاسم، الفئة، مصنع السلك، الوحدة)، وافحص الملف، ثم استورد. الصنف الموجود في القائمة لنفس الفئة يتم رفضه.",
+        "backToList": "العودة إلى الأصناف"
       }
     }
   },

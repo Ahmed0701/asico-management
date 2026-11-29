@@ -9,7 +9,10 @@ import type { WriteRequest } from "@/shared/api/write-safety"
 import { SIDEBAR_COUNT_KEY } from "@/shared/layout/sidebarCountKey"
 import * as api from "./store.api"
 import type {
+  StoreCountInput,
   StoreFactoryInput,
+  StoreSupplierInput,
+  StoreReportParams,
   StoreItemNameInput,
   StoreItemNameUpdate,
   StoreItemInput,
@@ -25,6 +28,7 @@ export const storeKeys = {
     [...storeKeys.all, "items", params] as const,
   options: () => [...storeKeys.all, "options"] as const,
   factories: () => [...storeKeys.all, "factories"] as const,
+  suppliers: () => [...storeKeys.all, "suppliers"] as const,
   movements: (params: StoreMovementsParams) =>
     [...storeKeys.all, "movements", params] as const,
 }
@@ -124,6 +128,20 @@ export function useCreateStoreMovementMutation() {
   })
 }
 
+type CountArgs = {
+  input: StoreCountInput
+  write: WriteRequest
+}
+
+export function useCreateStoreCountMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ input, write }: CountArgs) =>
+      api.createStoreCount(input, write),
+    onSuccess: () => invalidateStore(qc),
+  })
+}
+
 export function useUndoStoreMovementMutation() {
   const qc = useQueryClient()
   return useMutation({
@@ -138,6 +156,72 @@ export function useStoreWarehousesQuery() {
     queryKey: [...storeKeys.all, "warehouses"] as const,
     queryFn: ({ signal }) => api.listStoreWarehouses(signal),
     staleTime: Infinity,
+  })
+}
+
+export function useStoreUsageByItemQuery(
+  params: StoreReportParams,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: [...storeKeys.all, "report-items", params] as const,
+    queryFn: ({ signal }) => api.getStoreUsageByItem(params, signal),
+    enabled,
+  })
+}
+
+export function useStoreUsageByVillaQuery(
+  params: StoreReportParams,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: [...storeKeys.all, "report-villas", params] as const,
+    queryFn: ({ signal }) => api.getStoreUsageByVilla(params, signal),
+    enabled,
+  })
+}
+
+export function useStoreSuppliersQuery(enabled = true) {
+  return useQuery({
+    queryKey: storeKeys.suppliers(),
+    queryFn: ({ signal }) => api.listStoreSuppliers(signal),
+    enabled,
+  })
+}
+
+type SupplierCreateArgs = {
+  input: StoreSupplierInput
+  write: WriteRequest
+}
+
+export function useCreateStoreSupplierMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ input, write }: SupplierCreateArgs) =>
+      api.createStoreSupplier(input, write),
+    onSuccess: () => invalidateStore(qc),
+  })
+}
+
+type SupplierUpdateArgs = {
+  id: string
+  input: Partial<StoreSupplierInput>
+}
+
+export function useUpdateStoreSupplierMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, input }: SupplierUpdateArgs) =>
+      api.updateStoreSupplier(id, input),
+    onSuccess: () => invalidateStore(qc),
+  })
+}
+
+export function useDeleteStoreSupplierMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.deleteStoreSupplier(id),
+    onSuccess: () => invalidateStore(qc),
   })
 }
 
@@ -225,5 +309,12 @@ export function useDeleteStoreItemNameMutation() {
   return useMutation({
     mutationFn: (id: string) => api.deleteStoreItemName(id),
     onSuccess: () => invalidateStore(qc),
+  })
+}
+
+export function useStoreVillaValueQuery(villaId: string) {
+  return useQuery({
+    queryKey: [...storeKeys.all, "villa-value", villaId] as const,
+    queryFn: ({ signal }) => api.getStoreVillaValue(villaId, signal),
   })
 }

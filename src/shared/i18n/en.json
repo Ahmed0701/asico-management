@@ -388,7 +388,9 @@
       "noPayments": "No payment was made in the last 6 months."
     },
     "monthlyPayments": "Monthly Payments",
-    "monthlyPaymentsHelp": "Owed now · Contractors: {{contractors}} · Villas: {{villas}}"
+    "monthlyPaymentsHelp": "Owed now · Contractors: {{contractors}} · Villas: {{villas}}",
+    "storeLow": "Store items low on stock",
+    "storeLowHelp": "Of {{items}} items · {{out}} out of stock"
   },
   "contractors": {
     "title": "Contractors",
@@ -1050,12 +1052,14 @@
     "subtitle": "The stock of wires, boxes and other materials, and every receipt, issue and count.",
     "tabs": {
       "stock": "Stock",
-      "movements": "Movements"
+      "movements": "Movements",
+      "reports": "Reports"
     },
     "summary": {
       "itemCount": "Items in the store",
       "lowCount": "Low on stock",
-      "outCount": "Out of stock"
+      "outCount": "Out of stock",
+      "valueMinor": "Store value"
     },
     "categories": {
       "WIRE": "Wire",
@@ -1150,7 +1154,8 @@
       "pickFactory": "Choose the factory",
       "factoryNameLength": "Use 1 to 80 characters",
       "pickStore": "Choose a store",
-      "transferTarget": "Choose the other store"
+      "transferTarget": "Choose the other store",
+      "price": "Enter a price in KWD, up to 3 decimals"
     },
     "factory": "Factory",
     "pickFactory": "Choose a factory",
@@ -1211,7 +1216,62 @@
     "deleteFactoryTitle": "Delete factory",
     "deleteFactoryBody": "Delete the factory {{name}}? A factory that items come from cannot be deleted: give them another factory first.",
     "editFactoryOf": "Rename {{name}}",
-    "factoryRenamed": "Factory renamed to {{name}}"
+    "factoryRenamed": "Factory renamed to {{name}}",
+    "stockCount": "Stock count",
+    "countTitle": "Stock count: {{store}}",
+    "countHint": "Write what you counted for each item. Leave a field empty for an item you did not count. Only the items whose count differs from the stock are corrected.",
+    "countSave": "Save the count",
+    "countedOf": "Counted {{name}}",
+    "countNotePlaceholder": "Note (optional), e.g. November count",
+    "countInvalid": "The count of {{name}} is not a number of 0 or more with at most two decimals",
+    "countEmpty": "Write the count of at least one item",
+    "countSaved": "Count saved: {{adjusted}} corrected, {{unchanged}} unchanged",
+    "unitPrice": "Unit price (KWD)",
+    "value": "Value",
+    "villaValue": "Issued to this villa: {{value}}",
+    "villaUnpriced_one": "({{count}} issue without a price)",
+    "villaUnpriced_other": "({{count}} issues without a price)",
+    "villaUnpriced_zero": "({{count}} issues without a price)",
+    "villaUnpriced_two": "({{count}} issues without a price)",
+    "villaUnpriced_few": "({{count}} issues without a price)",
+    "villaUnpriced_many": "({{count}} issues without a price)",
+    "suppliers": "Suppliers",
+    "supplierName": "Supplier name",
+    "supplierPhone": "Phone",
+    "addSupplier": "Add supplier",
+    "noSuppliers": "No suppliers yet",
+    "supplierAdded": "{{name}} added",
+    "supplierSaved": "{{name}} saved",
+    "supplierDeleted": "{{name}} deleted",
+    "editSupplierOf": "Edit {{name}}",
+    "deleteSupplierOf": "Delete {{name}}",
+    "deleteSupplierTitle": "Delete supplier",
+    "deleteSupplierBody": "Delete {{name}}? Its receipts stay, with its name.",
+    "supplierFromList": "Supplier (from the list)",
+    "pickSupplier": "Pick a supplier",
+    "receiptCount_zero": "{{count}} receipts",
+    "receiptCount_two": "{{count}} receipts",
+    "receiptCount_few": "{{count}} receipts",
+    "receiptCount_many": "{{count}} receipts",
+    "receiptCount_one": "{{count}} receipt",
+    "receiptCount_other": "{{count}} receipts",
+    "reportFrom": "From",
+    "reportTo": "To",
+    "reportByItem": "By item",
+    "reportByVilla": "By villa",
+    "reportReceived": "Received",
+    "reportIssued": "Issued",
+    "reportIssues": "Issues",
+    "reportIssuedValueColumn": "Issued value",
+    "reportIssuedValue": "Issued: {{value}}",
+    "reportReceivedValue": "Received: {{value}}",
+    "reportEmpty": "Nothing received or issued in this period.",
+    "reportUnpriced_zero": "({{count}} movements without a price)",
+    "reportUnpriced_one": "({{count}} movement without a price)",
+    "reportUnpriced_two": "({{count}} movements without a price)",
+    "reportUnpriced_few": "({{count}} movements without a price)",
+    "reportUnpriced_many": "({{count}} movements without a price)",
+    "reportUnpriced_other": "({{count}} movements without a price)"
   },
   "foremanMissions": {
     "title": "Foreman Missions",
@@ -2504,6 +2564,11 @@
         "title": "Import stock items",
         "description": "Download the template, fill in the items and the quantity to receive, check the file, then import. A new item needs its category, and the factory of a wire or a box.",
         "backToList": "Back to the store"
+      },
+      "store-item-names": {
+        "title": "Import items",
+        "description": "Download the template, fill in the items (name, category, a wire's factory, unit), check the file, then import. An item already in the list for its category is refused.",
+        "backToList": "Back to Items"
       }
     }
   },

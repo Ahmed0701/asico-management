@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { ArrowLeft } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { useTranslation } from "react-i18next"
 import { usePermissions } from "@/features/auth/api"
@@ -51,6 +51,17 @@ export default function VillaDetailPage() {
   const { data: villa, isLoading, isError, error, refetch } = useVillaQuery(id)
   const remove = useDeleteVillaMutation()
   const mewFollowUp = useVillaMewFollowUpMutation()
+
+  // The browser tab names the villa open ("Elecico | V-12"), and goes back to the app title on leaving.
+  const villaNumber = villa?.villaNumber
+  useEffect(() => {
+    if (!villaNumber) return
+    const before = document.title
+    document.title = `${t("app.name")} | ${villaNumber}`
+    return () => {
+      document.title = before
+    }
+  }, [villaNumber, t])
 
   const canUpdate = can("villas:update")
   // A user linked to an electrical engineer adds variation orders but never sees the budget.

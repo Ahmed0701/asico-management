@@ -13,6 +13,8 @@ export const dashboardLinks = {
   mewInspection: () => "/villas/mew-inspection",
   maintenance: () => "/maintenance",
   ownerNotes: () => "/owner-notes",
+  // The store, showing the items low in some store.
+  storeLow: () => "/store?view=low",
   foremanMissions: () => "/foreman-missions",
   monthlyPayments: () => "/monthly-progress",
   openWorks: () => "/villas/open-works",

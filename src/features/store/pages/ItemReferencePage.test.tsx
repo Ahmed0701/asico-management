@@ -37,6 +37,17 @@ const factories = [
   { id: "f2", name: "Gulf Wires", category: "WIRE", itemCount: 0, createdAt },
 ]
 
+const suppliers = [
+  {
+    id: "s1",
+    name: "Gulf Cables Co",
+    phone: "99887766",
+    notes: null,
+    receiptCount: 3,
+    createdAt,
+  },
+]
+
 // The list boxes (Radix Select) use pointer capture and scrolling, which jsdom does not have.
 Element.prototype.hasPointerCapture ??= () => false
 Element.prototype.releasePointerCapture ??= () => {}
@@ -67,7 +78,9 @@ function renderPage(path = "/item-reference") {
             ? names
             : url === "/store/factories"
               ? factories
-              : [],
+              : url === "/store/suppliers"
+                ? suppliers
+                : [],
       },
     }),
   )
@@ -273,6 +286,71 @@ describe("ItemReferencePage", () => {
       expect(http.patch).toHaveBeenCalledWith("/store/factories/f1", {
         name: "Kuwait Wires",
       }),
+    )
+  })
+
+  it("keeps the suppliers here: lists them, adds one, edits one and deletes one", async () => {
+    perms.codes = new Set([
+      "store:read",
+      "store:create",
+      "store:update",
+      "store:delete",
+    ])
+    renderPage()
+    http.post.mockResolvedValue({
+      data: { data: { ...suppliers[0], id: "s2" } },
+    })
+    http.patch.mockResolvedValue({ data: { data: suppliers[0] } })
+    http.delete.mockResolvedValue({ data: null })
+    await screen.findByText("Cable 16mm")
+
+    fireEvent.click(screen.getByRole("button", { name: "Suppliers" }))
+    const dialog = screen.getByRole("dialog")
+    expect(await within(dialog).findByText("Gulf Cables Co")).toBeTruthy()
+    expect(within(dialog).getByText("3 receipts")).toBeTruthy()
+    expect(within(dialog).getByText("99887766")).toBeTruthy()
+
+    fireEvent.change(within(dialog).getByLabelText("Supplier name"), {
+      target: { value: " Al Mulla " },
+    })
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Add supplier" }),
+    )
+    await waitFor(() =>
+      expect(http.post).toHaveBeenCalledWith(
+        "/store/suppliers",
+        { name: "Al Mulla", phone: null, notes: null },
+        expect.anything(),
+      ),
+    )
+
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Edit Gulf Cables Co" }),
+    )
+    expect(
+      (within(dialog).getByLabelText("Supplier name") as HTMLInputElement)
+        .value,
+    ).toBe("Gulf Cables Co")
+    fireEvent.change(within(dialog).getByLabelText("Phone"), {
+      target: { value: "" },
+    })
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Save changes" }),
+    )
+    await waitFor(() =>
+      expect(http.patch).toHaveBeenCalledWith("/store/suppliers/s1", {
+        name: "Gulf Cables Co",
+        phone: null,
+        notes: null,
+      }),
+    )
+
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Delete Gulf Cables Co" }),
+    )
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }))
+    await waitFor(() =>
+      expect(http.delete).toHaveBeenCalledWith("/store/suppliers/s1"),
     )
   })
 })

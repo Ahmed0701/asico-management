@@ -29,6 +29,10 @@ import {
 } from "../api"
 import { itemTextStyle } from "../lib/itemColor"
 import { unitLabel } from "../lib/storeFormat"
+import {
+  majorStringToMinorUnits,
+  minorUnitsToMajorString,
+} from "@/features/villas/api/budget"
 import ColoredItemName from "./ColoredItemName"
 import { storeItemFormSchema, type StoreItemFormValues } from "../schema"
 import { StoreCategoryBadge } from "./StoreBadges"
@@ -48,6 +52,7 @@ function valuesOf(item?: StoreItem): StoreItemFormValues {
     category: item?.category ?? "WIRE",
     unit: item?.unit ?? "Pcs",
     minQuantity: item?.minQuantity == null ? "" : String(item.minQuantity),
+    unitPrice: minorUnitsToMajorString(item?.unitPriceMinor, "KWD"),
     openingQuantity: "",
     openingWarehouseId: "",
     factoryId: item?.factory?.id ?? "",
@@ -150,6 +155,7 @@ function Inner({ item, defaultWarehouseId, onClose }: Omit<Props, "open">) {
       category: values.category,
       unit: values.unit.trim(),
       minQuantity: toNumber(values.minQuantity),
+      unitPriceMinor: majorStringToMinorUnits(values.unitPrice, "KWD"),
       factoryId: values.category === "WIRE" ? values.factoryId || null : null,
       notes: values.notes.trim() || null,
     }
@@ -164,6 +170,8 @@ function Inner({ item, defaultWarehouseId, onClose }: Omit<Props, "open">) {
         if (fields.unit !== before.unit) patch.unit = fields.unit
         if (fields.minQuantity !== toNumber(before.minQuantity))
           patch.minQuantity = fields.minQuantity
+        if (fields.unitPriceMinor !== (item.unitPriceMinor ?? null))
+          patch.unitPriceMinor = fields.unitPriceMinor
         if (fields.factoryId !== (before.factoryId || null))
           patch.factoryId = fields.factoryId
         if ((fields.notes ?? "") !== before.notes) patch.notes = fields.notes
@@ -361,6 +369,13 @@ function Inner({ item, defaultWarehouseId, onClose }: Omit<Props, "open">) {
               label={t("store.minQuantity")}
               inputMode="decimal"
               placeholder={t("store.minQuantityHint")}
+            />
+            <FormTextField
+              control={form.control}
+              name="unitPrice"
+              label={t("store.unitPrice")}
+              inputMode="decimal"
+              placeholder="0.000"
             />
           </div>
           {!item && (

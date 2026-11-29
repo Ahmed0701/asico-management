@@ -16,7 +16,7 @@ export type LocalizedText = {
 }
 
 export type NotificationEntity = {
-  type: "SMALL_WORK" | "OPEN_WORK" | "OWNER_NOTE" | "FOREMAN_MISSION" | "PAYMENT"
+  type: "SMALL_WORK" | "OPEN_WORK" | "OWNER_NOTE" | "FOREMAN_MISSION" | "PAYMENT" | "STORE_ITEM"
   id: string
   villaId: string
 }

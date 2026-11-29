@@ -7,10 +7,11 @@ import Button from "@/shared/ui/Button"
 import { ConfirmModal } from "@/shared/ui/Modal"
 import {
   useStoreMovementsQuery,
+  useStoreVillaValueQuery,
   useUndoStoreMovementMutation,
   type StoreMovement,
 } from "../api"
-import { formatChange, unitLabel } from "../lib/storeFormat"
+import { formatChange, formatKwd, unitLabel } from "../lib/storeFormat"
 import StoreMovementModal from "./StoreMovementModal"
 import StoreMovementsTable from "./StoreMovementsTable"
 
@@ -25,6 +26,7 @@ export default function VillaStorePanel({ villaId }: { villaId: string }) {
     villaId,
   })
   const undo = useUndoStoreMovementMutation()
+  const value = useStoreVillaValueQuery(villaId)
   const [issuing, setIssuing] = useState(false)
   const [undoing, setUndoing] = useState<StoreMovement | null>(null)
 
@@ -43,7 +45,26 @@ export default function VillaStorePanel({ villaId }: { villaId: string }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{t("store.villaHint")}</p>
+        <div>
+          <p className="text-sm text-muted-foreground">
+            {t("store.villaHint")}
+          </p>
+          {value.data && (
+            <p
+              className="mt-1 text-sm font-medium"
+              data-testid="villa-store-value"
+            >
+              {t("store.villaValue", {
+                value: formatKwd(value.data.valueMinor),
+              })}
+              {value.data.unpriced > 0 && (
+                <span className="ms-1 text-xs font-normal text-muted-foreground">
+                  {t("store.villaUnpriced", { count: value.data.unpriced })}
+                </span>
+              )}
+            </p>
+          )}
+        </div>
         {canMove && (
           <Button
             type="button"

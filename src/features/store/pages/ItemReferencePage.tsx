@@ -1,7 +1,9 @@
 import { useState } from "react"
 import { useSearchParams } from "react-router"
 import { useTranslation } from "react-i18next"
+import { useQueryClient } from "@tanstack/react-query"
 import { usePermissions } from "@/features/auth/api"
+import { IMPORT_RESOURCES, ImportWizardModal } from "@/shared/import"
 import { toApiError } from "@/shared/api/errors"
 import { toast } from "@/shared/lib/toast"
 import ListToolbar, {
@@ -15,6 +17,7 @@ import { ConfirmModal } from "@/shared/ui/Modal"
 import PageHeader from "@/shared/ui/PageHeader"
 import {
   STORE_CATEGORIES,
+  storeKeys,
   useDeleteStoreItemNameMutation,
   useStoreItemNamesQuery,
   type StoreCategory,
@@ -23,6 +26,7 @@ import {
 import ItemReferenceFormModal from "../components/ItemReferenceFormModal"
 import ItemReferenceTable from "../components/ItemReferenceTable"
 import StoreFactoriesModal from "../components/StoreFactoriesModal"
+import StoreSuppliersModal from "../components/StoreSuppliersModal"
 
 const isCategory = (value: string | null): value is StoreCategory =>
   (STORE_CATEGORIES as readonly string[]).includes(value ?? "")
@@ -37,6 +41,8 @@ export default function ItemReferencePage() {
   const canCreate = can("store:create")
   const canEdit = can("store:update")
   const canDelete = can("store:delete")
+  const canImport = can("store:import")
+  const qc = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
   const search = searchParams.get("search") ?? ""
   const rawCategory = searchParams.get("category")
@@ -48,6 +54,8 @@ export default function ItemReferencePage() {
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<StoreItemName | undefined>()
   const [factoriesOpen, setFactoriesOpen] = useState(false)
+  const [suppliersOpen, setSuppliersOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [deleting, setDeleting] = useState<StoreItemName | null>(null)
 
   // The list is small: searched and filtered here.
@@ -77,6 +85,16 @@ export default function ItemReferencePage() {
         subtitle={t("store.itemReference.subtitle")}
         actions={
           <div className="flex flex-wrap gap-2">
+            {canImport && (
+              <Button
+                type="button"
+                size="sm"
+                icon="upload"
+                onClick={() => setImportOpen(true)}
+              >
+                {t("store.import")}
+              </Button>
+            )}
             <Button
               type="button"
               size="sm"
@@ -84,6 +102,14 @@ export default function ItemReferencePage() {
               onClick={() => setFactoriesOpen(true)}
             >
               {t("store.factories")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              icon="users"
+              onClick={() => setSuppliersOpen(true)}
+            >
+              {t("store.suppliers")}
             </Button>
             {canCreate && (
               <Button
@@ -142,12 +168,25 @@ export default function ItemReferencePage() {
         }}
         onDelete={setDeleting}
       />
+      <ImportWizardModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        config={IMPORT_RESOURCES["store-item-names"]}
+        onSuccess={() => void qc.invalidateQueries({ queryKey: storeKeys.all })}
+      />
       <StoreFactoriesModal
         open={factoriesOpen}
         canCreate={canCreate}
         canEdit={canEdit}
         canDelete={canDelete}
         onClose={() => setFactoriesOpen(false)}
+      />
+      <StoreSuppliersModal
+        open={suppliersOpen}
+        canCreate={canCreate}
+        canEdit={canEdit}
+        canDelete={canDelete}
+        onClose={() => setSuppliersOpen(false)}
       />
       <ItemReferenceFormModal
         open={formOpen}

@@ -10,7 +10,7 @@ import {
   type StoreMovementsParams,
 } from "../api"
 
-export type StoreTab = "stock" | "movements"
+export type StoreTab = "stock" | "movements" | "reports"
 /** Which items the stock list shows: all of them (default), the active ones, the low ones, or the inactive ones. */
 export type StoreView = "active" | "low" | "inactive" | "all"
 
@@ -28,7 +28,7 @@ export function useStoreParams() {
   // The store the page shows (a store's id); missing: the first store.
   const store = searchParams.get("store") || undefined
   const tab: StoreTab =
-    searchParams.get("tab") === "movements" ? "movements" : "stock"
+    pick<StoreTab>(["movements", "reports"], searchParams.get("tab")) ?? "stock"
   const view: StoreView = pick(VIEWS, searchParams.get("view")) ?? "all"
 
   const items = useMemo<StoreItemsParams>(() => {
@@ -75,7 +75,7 @@ export function useStoreParams() {
   ) => {
     const params = new URLSearchParams(extra)
     if (nextStore) params.set("store", nextStore)
-    if (next === "movements") params.set("tab", "movements")
+    if (next !== "stock") params.set("tab", next)
     setSearchParams(params)
   }
   const setStore = (next: string) => setTab(tab, {}, next)

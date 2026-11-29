@@ -6,8 +6,15 @@ import {
   type WriteRequest,
 } from "@/shared/api/write-safety"
 import type {
+  StoreCountInput,
+  StoreCountResult,
   StoreFactory,
   StoreFactoryInput,
+  StoreSupplier,
+  StoreSupplierInput,
+  StoreReportParams,
+  StoreUsageItem,
+  StoreUsageVilla,
   StoreItem,
   StoreItemInput,
   StoreItemName,
@@ -21,6 +28,7 @@ import type {
   StoreMovementInput,
   StoreMovementsParams,
   StoreMovementsResponse,
+  StoreVillaValue,
   StoreWarehouse,
 } from "./store.types"
 
@@ -132,6 +140,17 @@ export function listStoreWarehouses(
   )
 }
 
+export function getStoreVillaValue(
+  villaId: string,
+  signal?: AbortSignal,
+): Promise<StoreVillaValue> {
+  return unwrap(
+    api.get<ApiSuccess<StoreVillaValue>>(`/store/villas/${villaId}/value`, {
+      signal,
+    }),
+  )
+}
+
 export function listStoreItemNames(
   signal?: AbortSignal,
 ): Promise<StoreItemName[]> {
@@ -164,6 +183,68 @@ export function updateStoreItemName(
 
 export async function deleteStoreItemName(id: string): Promise<void> {
   await api.delete(`/store/item-names/${id}`)
+}
+
+// Only the filters that are set go in the query.
+const reportQuery = (params: StoreReportParams) =>
+  Object.fromEntries(Object.entries(params).filter(([, value]) => value))
+
+export function getStoreUsageByItem(
+  params: StoreReportParams,
+  signal?: AbortSignal,
+): Promise<StoreUsageItem[]> {
+  return unwrap(
+    api.get<ApiSuccess<StoreUsageItem[]>>("/store/reports/items", {
+      params: reportQuery(params),
+      signal,
+    }),
+  )
+}
+
+export function getStoreUsageByVilla(
+  params: StoreReportParams,
+  signal?: AbortSignal,
+): Promise<StoreUsageVilla[]> {
+  return unwrap(
+    api.get<ApiSuccess<StoreUsageVilla[]>>("/store/reports/villas", {
+      params: reportQuery(params),
+      signal,
+    }),
+  )
+}
+
+export function listStoreSuppliers(
+  signal?: AbortSignal,
+): Promise<StoreSupplier[]> {
+  return unwrap(
+    api.get<ApiSuccess<StoreSupplier[]>>("/store/suppliers", { signal }),
+  )
+}
+
+export function createStoreSupplier(
+  input: StoreSupplierInput,
+  write: WriteRequest,
+): Promise<StoreSupplier> {
+  return executeWrite(write, () =>
+    unwrap(
+      api.post<ApiSuccess<StoreSupplier>>("/store/suppliers", input, {
+        headers: buildWriteHeaders(write),
+      }),
+    ),
+  )
+}
+
+export function updateStoreSupplier(
+  id: string,
+  input: Partial<StoreSupplierInput>,
+): Promise<StoreSupplier> {
+  return unwrap(
+    api.patch<ApiSuccess<StoreSupplier>>(`/store/suppliers/${id}`, input),
+  )
+}
+
+export async function deleteStoreSupplier(id: string): Promise<void> {
+  await api.delete(`/store/suppliers/${id}`)
 }
 
 export function listStoreFactories(
@@ -207,6 +288,19 @@ export function createStoreMovement(
   return executeWrite(write, () =>
     unwrap(
       api.post<ApiSuccess<StoreMovement>>("/store/movements", input, {
+        headers: buildWriteHeaders(write),
+      }),
+    ),
+  )
+}
+
+export function createStoreCount(
+  input: StoreCountInput,
+  write: WriteRequest,
+): Promise<StoreCountResult> {
+  return executeWrite(write, () =>
+    unwrap(
+      api.post<ApiSuccess<StoreCountResult>>("/store/counts", input, {
         headers: buildWriteHeaders(write),
       }),
     ),

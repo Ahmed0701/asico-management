@@ -18,7 +18,6 @@ import { FormFieldsSkeleton } from "@/shared/ui/loading-skeletons"
 import { Input } from "@/shared/ui/input"
 import Modal, { ConfirmModal } from "@/shared/ui/Modal"
 import {
-  STORE_FACTORY_CATEGORIES,
   useCreateStoreFactoryMutation,
   useDeleteStoreFactoryMutation,
   useRenameStoreFactoryMutation,
@@ -26,7 +25,6 @@ import {
   type StoreFactory,
 } from "../api"
 import { storeFactoryFormSchema, type StoreFactoryFormValues } from "../schema"
-import { FormSelectField } from "./StoreFormFields"
 
 type Props = {
   open: boolean
@@ -121,11 +119,6 @@ function Inner({
     }
   }
 
-  const categoryOptions = STORE_FACTORY_CATEGORIES.map((value) => ({
-    value,
-    label: t(`store.categoriesPlural.${value}`),
-  }))
-
   return (
     <>
       <Modal open size="lg" onClose={onClose} title={t("store.factories")}>
@@ -133,7 +126,7 @@ function Inner({
           {canCreate && (
             <Form {...form}>
               <form
-                className="grid items-start gap-3 sm:grid-cols-[1fr_180px_auto]"
+                className="grid items-start gap-3 sm:grid-cols-[1fr_auto]"
                 onSubmit={(e) => void add(e)}
               >
                 <FormTextField
@@ -142,12 +135,6 @@ function Inner({
                   label={t("store.factoryName")}
                   maxLength={80}
                   dir="auto"
-                />
-                <FormSelectField
-                  control={form.control}
-                  name="category"
-                  label={t("store.category")}
-                  options={categoryOptions}
                 />
                 <Button
                   type="submit"
@@ -161,7 +148,8 @@ function Inner({
               </form>
             </Form>
           )}
-          {STORE_FACTORY_CATEGORIES.map((category) => {
+          {/* Only a wire has a factory: the list is of the wire factories. */}
+          {(["WIRE"] as const).map((category) => {
             const rows = (factories.data ?? []).filter(
               (factory) => factory.category === category,
             )

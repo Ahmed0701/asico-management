@@ -67,6 +67,52 @@ export type StoreFactory = {
   createdAt: string
 }
 
+/** A supplier the store buys from. `receiptCount`: how many receipts name it. */
+export type StoreSupplier = {
+  id: string
+  name: string
+  phone: string | null
+  notes: string | null
+  receiptCount: number
+  createdAt: string
+}
+
+export type StoreSupplierInput = {
+  name: string
+  phone?: string | null
+  notes?: string | null
+}
+
+/** The usage reports' filters: one store (missing: both), and the period (YYYY-MM-DD, both days included). */
+export type StoreReportParams = {
+  warehouseId?: string
+  from?: string
+  to?: string
+}
+
+/** One item in the usage report: received and issued in the period, and their value (KWD fils). */
+export type StoreUsageItem = {
+  itemId: string
+  name: string
+  unit: string
+  factory: string | null
+  received: number
+  issued: number
+  receivedValueMinor: number
+  issuedValueMinor: number
+  /** Movements without a price (not counted in the value). */
+  unpriced: number
+}
+
+/** One villa in the usage report: the issues to it in the period, and their value (KWD fils). */
+export type StoreUsageVilla = {
+  villaId: string
+  villaNumber: string
+  issues: number
+  issuedValueMinor: number
+  unpriced: number
+}
+
 export type StoreFactoryInput = {
   name: string
   category: StoreFactoryCategory
@@ -83,6 +129,9 @@ export type StoreItem = {
   /** In the store the list asked for (warehouseId), or in all the stores together. */
   quantity: number
   minQuantity: number | null
+  /** The price of one unit (KWD fils), and the value of `quantity` at it; null when not priced. */
+  unitPriceMinor: number | null
+  valueMinor: number | null
   /** Low in the store the list asked for, or in any store. */
   low: boolean
   /** Its stock in every store, in the stores' order. */
@@ -101,6 +150,14 @@ export type StoreSummary = {
   itemCount: number
   lowCount: number
   outCount: number
+  /** The value of the stock at the items' prices (KWD fils). */
+  valueMinor: number
+}
+
+/** What the store issued to a villa, in value (KWD fils), and how many of those issues had no price. */
+export type StoreVillaValue = {
+  valueMinor: number
+  unpriced: number
 }
 
 export type StoreItemOption = {
@@ -142,9 +199,17 @@ export type StoreMovement = {
   change: number
   quantity: number
   balanceAfter: number
+  /** The price it was made at, and the value of its quantity (KWD fils); null when not priced. */
+  unitPriceMinor: number | null
+  valueMinor: number | null
   villa: {
     id: string
     villaNumber: string
+  } | null
+  /** The supplier a receipt came from (its name is in `party` too, and stays there when the supplier is deleted). */
+  supplier: {
+    id: string
+    name: string
   } | null
   party: string | null
   reference: string | null
@@ -198,6 +263,8 @@ export type StoreItemInput = {
   category: StoreCategory
   unit: string
   minQuantity: number | null
+  /** The price of one unit, KWD fils; null when not priced. */
+  unitPriceMinor: number | null
   /** Needed for a wire or a box (one of that category's factories); null for anything else. */
   factoryId: string | null
   notes: string | null
@@ -210,6 +277,21 @@ export type StoreItemUpdate = Partial<Omit<StoreItemInput, "openingQuantity">> &
   active?: boolean
 }
 
+/** A stock count of a store: what was counted of each item (each item once). */
+export type StoreCountInput = {
+  warehouseId: string
+  note?: string | null
+  lines: {
+    itemId: string
+    counted: number
+  }[]
+}
+
+export type StoreCountResult = {
+  adjusted: number
+  unchanged: number
+}
+
 export type StoreMovementInput = {
   itemId: string
   /** The store it happens in (for a transfer, the store it leaves). */
@@ -219,6 +301,8 @@ export type StoreMovementInput = {
   kind: StoreMovementKind
   quantity: number
   villaId?: string | null
+  /** Only for a receipt: a supplier from the list. */
+  supplierId?: string | null
   party?: string | null
   reference?: string | null
   note?: string | null

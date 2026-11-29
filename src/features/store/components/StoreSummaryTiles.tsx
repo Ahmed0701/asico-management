@@ -1,5 +1,12 @@
 import { useTranslation } from "react-i18next"
-import { AlertTriangle, Boxes, PackageX, type LucideIcon } from "lucide-react"
+import {
+  AlertTriangle,
+  Banknote,
+  Boxes,
+  PackageX,
+  type LucideIcon,
+} from "lucide-react"
+import { formatKwd } from "../lib/storeFormat"
 import { cn } from "@/shared/lib/cn"
 import { Skeleton } from "@/shared/ui/skeleton"
 import type { StoreSummary } from "../api"
@@ -28,6 +35,12 @@ const TILES: {
     tone: "bg-danger-soft text-danger",
     alert: "ring-1 ring-danger/50",
   },
+  {
+    key: "valueMinor",
+    icon: Banknote,
+    tone: "bg-success-soft text-success",
+    alert: "",
+  },
 ]
 
 /** Over every active item: how many there are, how many are at or below their minimum, how many are out of stock. */
@@ -38,7 +51,10 @@ export default function StoreSummaryTiles({
 }) {
   const { t } = useTranslation()
   return (
-    <div className="mb-4 grid gap-3 sm:grid-cols-3" data-testid="store-summary">
+    <div
+      className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+      data-testid="store-summary"
+    >
       {TILES.map(({ key, icon: Icon, tone, alert }) => {
         const value = summary?.[key]
         return (
@@ -64,7 +80,9 @@ export default function StoreSummaryTiles({
               {value === undefined ? (
                 <Skeleton className="mt-1 h-6 w-10" />
               ) : (
-                <p className="text-xl font-semibold tabular-nums">{value}</p>
+                <p className="text-xl font-semibold tabular-nums">
+                  {key === "valueMinor" ? formatKwd(value) : value}
+                </p>
               )}
             </div>
           </div>

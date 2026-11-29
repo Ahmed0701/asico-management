@@ -30,6 +30,8 @@ const cable: StoreItem = {
   factory: { id: "f1", name: "KWT Wires" },
   quantity: 1250.5,
   minQuantity: 100,
+  unitPriceMinor: 1250,
+  valueMinor: 1563125,
   low: false,
   stocks: [
     { warehouse: mutlaa, quantity: 1250.5, low: false },
@@ -51,6 +53,8 @@ const box: StoreItem = {
   factory: null,
   quantity: 4,
   minQuantity: 10,
+  unitPriceMinor: null,
+  valueMinor: null,
   low: true,
   stocks: [
     { warehouse: mutlaa, quantity: 4, low: true },
@@ -73,7 +77,10 @@ const issue: StoreMovement = {
   change: -6,
   quantity: 6,
   balanceAfter: 4,
+  unitPriceMinor: null,
+  valueMinor: null,
   villa: { id: "v1", villaNumber: "V-12" },
+  supplier: null,
   party: null,
   reference: "DN-7",
   note: null,
@@ -108,7 +115,12 @@ function renderPage(path = "/store") {
         data: {
           data: [box, cable],
           meta: page,
-          summary: { itemCount: 2, lowCount: 1, outCount: 0 },
+          summary: {
+            itemCount: 2,
+            lowCount: 1,
+            outCount: 0,
+            valueMinor: 1563125,
+          },
         },
       })
     if (url === "/store/items/options")
@@ -165,6 +177,39 @@ function renderPage(path = "/store") {
               factory: { id: "f1", name: "KWT Wires" },
               unit: "m",
               createdAt: "2026-11-01T08:00:00.000Z",
+            },
+          ],
+        },
+      })
+    if (url === "/store/reports/items")
+      return Promise.resolve({
+        data: {
+          data: [
+            {
+              itemId: "i1",
+              name: "Cable 4mm",
+              unit: "m",
+              factory: "KWT Wires",
+              received: 30,
+              issued: 12,
+              receivedValueMinor: 37500,
+              issuedValueMinor: 15000,
+              unpriced: 1,
+            },
+          ],
+        },
+      })
+    if (url === "/store/suppliers")
+      return Promise.resolve({
+        data: {
+          data: [
+            {
+              id: "s1",
+              name: "Gulf Cables Co",
+              phone: null,
+              notes: null,
+              receiptCount: 2,
+              createdAt: cable.createdAt,
             },
           ],
         },
@@ -269,6 +314,18 @@ describe("StorePage", () => {
     expect(within(tiles).getAllByText("1")).toHaveLength(1)
   })
 
+  it("shows the value of each item's stock and of the whole store, in KWD", async () => {
+    renderPage()
+
+    expect(await screen.findByText("Cable 4mm")).toBeTruthy()
+    const tiles = screen.getByTestId("store-summary")
+    expect(within(tiles).getByText("Store value")).toBeTruthy()
+    expect(within(tiles).getByText(/1,563.125/)).toBeTruthy()
+    expect(screen.getByRole("columnheader", { name: "Value" })).toBeTruthy()
+    // The stock table shows the priced item's value; the item without a price shows none.
+    expect(screen.getAllByText(/1,563.125/)).toHaveLength(2)
+  })
+
   it("adds an item picked from the reference list, with its category, factory and unit, and its opening stock", async () => {
     renderPage()
     http.post.mockResolvedValue({
@@ -315,6 +372,9 @@ describe("StorePage", () => {
     fireEvent.change(within(dialog).getByLabelText("Stock now"), {
       target: { value: "100.5" },
     })
+    fireEvent.change(within(dialog).getByLabelText("Unit price (KWD)"), {
+      target: { value: "1.25" },
+    })
     fireEvent.click(
       within(dialog).getByRole("button", { name: "Save changes" }),
     )
@@ -327,6 +387,7 @@ describe("StorePage", () => {
           category: "WIRE",
           unit: "Roll",
           minQuantity: 20,
+          unitPriceMinor: 1250,
           factoryId: "f2",
           notes: null,
           openingQuantity: 100.5,
@@ -373,6 +434,42 @@ describe("StorePage", () => {
       reference: null,
     })
     expect(body.movedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it("receives stock from a supplier picked from the list, sending its id and no typed name", async () => {
+    renderPage()
+    http.post.mockResolvedValue({
+      data: {
+        data: { ...issue, kind: "RECEIVE", change: 30, balanceAfter: 1280.5 },
+      },
+    })
+    await screen.findByText("Cable 4mm")
+
+    fireEvent.click(screen.getByRole("button", { name: "Receive Cable 4mm" }))
+    const dialog = screen.getByRole("dialog")
+    fireEvent.change(within(dialog).getByLabelText("Quantity"), {
+      target: { value: "30" },
+    })
+    const supplier = within(dialog).getByRole("combobox", {
+      name: "Supplier (from the list)",
+    })
+    fireEvent.focus(supplier)
+    fireEvent.change(supplier, { target: { value: "" } })
+    fireEvent.mouseDown(
+      await screen.findByRole("option", { name: "Gulf Cables Co" }),
+    )
+    // A picked supplier needs no typed name.
+    expect(within(dialog).queryByLabelText("Supplier")).toBeNull()
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Save changes" }),
+    )
+
+    await waitFor(() => expect(http.post).toHaveBeenCalled())
+    expect(http.post.mock.calls[0]![1]).toMatchObject({
+      kind: "RECEIVE",
+      supplierId: "s1",
+      party: null,
+    })
   })
 
   it("will not issue stock to no one, or a quantity that is not a number", async () => {
@@ -522,6 +619,29 @@ describe("StorePage", () => {
     )
   })
 
+  it("shows the usage report of the store on screen for this month, by item", async () => {
+    renderPage("/store?tab=reports")
+
+    const total = await screen.findByTestId("store-report-total")
+    await waitFor(() => expect(total.textContent).toMatch(/Issued: .*15.000/))
+    expect(total.textContent).toMatch(/Received: .*37.500/)
+    expect(total.textContent).toMatch(/1 movement without a price/)
+    expect(screen.getByText("Cable 4mm")).toBeTruthy()
+    const call = http.get.mock.calls.find(
+      ([url]) => url === "/store/reports/items",
+    )!
+    expect(call[1].params).toMatchObject({ warehouseId: "w1" })
+    expect(call[1].params.from).toMatch(/^\d{4}-\d{2}-01$/)
+    // The report on screen can be exported, once it has rows.
+    await waitFor(() =>
+      expect(
+        (screen.getByRole("button", {
+          name: "Export list",
+        }) as HTMLButtonElement).disabled,
+      ).toBe(false),
+    )
+  })
+
   it("offers no transfer between the stores", async () => {
     renderPage()
     await screen.findByText("Cable 4mm")
@@ -553,5 +673,38 @@ describe("StorePage", () => {
         "The items and their stock go into Mutlaa (the store on screen).",
       ),
     ).toBeTruthy()
+  })
+
+  it("counts the store on screen in one sheet, sending only the counted items", async () => {
+    renderPage()
+    http.post.mockResolvedValue({
+      data: { data: { adjusted: 1, unchanged: 0 } },
+    })
+    await screen.findByText("Cable 4mm")
+
+    fireEvent.click(screen.getByRole("button", { name: "Stock count" }))
+    const dialog = screen.getByRole("dialog")
+    expect(within(dialog).getByText("Stock count: Mutlaa")).toBeTruthy()
+    fireEvent.change(
+      await within(dialog).findByLabelText("Counted Cable 4mm"),
+      {
+        target: { value: "1200" },
+      },
+    )
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Save the count" }),
+    )
+
+    await waitFor(() =>
+      expect(http.post).toHaveBeenCalledWith(
+        "/store/counts",
+        {
+          warehouseId: "w1",
+          note: null,
+          lines: [{ itemId: "i1", counted: 1200 }],
+        },
+        expect.anything(),
+      ),
+    )
   })
 })
