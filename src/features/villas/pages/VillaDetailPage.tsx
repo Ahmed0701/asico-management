@@ -21,6 +21,7 @@ import VariationOrdersCard from "@/features/variation-orders/components/Variatio
 import VillaMaterialsProgressCard from "@/features/materials/components/VillaMaterialsProgressCard"
 import VillaPaymentHistoryCard from "@/features/monthly-progress/components/VillaPaymentHistoryCard"
 import VillaSiteImagesCard from "@/features/villa-images/components/VillaSiteImagesCard"
+import VillaImportantNotesCard from "@/features/villa-notes/components/VillaImportantNotesCard"
 import VillaVendorsCard from "@/features/materials/components/VillaVendorsCard"
 import VillaDetailTabbedPanel from "../components/VillaDetailTabbedPanel"
 import VillaDeleteDialog from "../components/VillaDeleteDialog"
@@ -161,6 +162,7 @@ export default function VillaDetailPage() {
         mewFollowUpPending={mewFollowUp.isPending}
         onToggleMewFollowUp={() => void toggleMewFollowUp()}
       />
+      <VillaImportantNotesCard villaId={villa.id} canEdit={canUpdate} />
       <VillaDetailPhasesCard phases={villa.phases} />
       <SectionHeading>{t("villas.sections.records")}</SectionHeading>
       {canBudget && <VillaBudgetCard villaId={villa.id} canEdit={canUpdate} />}

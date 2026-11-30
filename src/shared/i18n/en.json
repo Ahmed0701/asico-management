@@ -720,10 +720,6 @@
       "overdueBy_other": "Overdue by {{count}} days",
       "unknownUser": "a deleted user"
     },
-    "sections": {
-      "records": "Details and records",
-      "activity": "Works and reports"
-    },
     "noOwner": "No owner name",
     "filtersTitle": "Search and filters",
     "resultCount_zero": "{{count}} villas",
@@ -792,6 +788,10 @@
         "images": "Images",
         "inspectionReports": "Inspection report"
       }
+    },
+    "sections": {
+      "records": "Details and records",
+      "activity": "Works and reports"
     }
   },
   "villaDocuments": {
@@ -2738,6 +2738,33 @@
       "added": "Previous payment of {{amount}} added to villa {{name}}.",
       "badge": "Previous",
       "deleteTitle": "Delete previous payment"
+    }
+  },
+  "villaNotes": {
+    "title": "Important Notes",
+    "addLabel": "New note",
+    "editLabel": "Edit note",
+    "placeholder": "Write something everyone opening this villa should know",
+    "add": "Add note",
+    "edit": "Edit note",
+    "delete": "Delete note",
+    "empty": "No important notes yet.",
+    "count_zero": "No notes",
+    "count_one": "{{count}} note",
+    "count_two": "{{count}} notes",
+    "count_few": "{{count}} notes",
+    "count_many": "{{count}} notes",
+    "count_other": "{{count}} notes",
+    "addedBy": "{{name}}, {{at}}",
+    "deletedUser": "A deleted user",
+    "edited": "edited",
+    "added": "Note added",
+    "saved": "Note saved",
+    "deleted": "Note deleted",
+    "deleteTitle": "Delete this note?",
+    "deleteBody": "The note is removed from the villa. This cannot be undone.",
+    "errors": {
+      "tooLong": "A note can be at most 2000 characters"
     }
   }
 }
