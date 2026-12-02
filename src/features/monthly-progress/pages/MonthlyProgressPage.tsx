@@ -32,6 +32,7 @@ import {
   type MonthlyProgressSortField,
 } from "../api"
 import ContractorDuesCard from "../components/ContractorDuesCard"
+import PaymentApplicationMenu from "../components/PaymentApplicationMenu"
 import MonthlyProgressTable from "../components/MonthlyProgressTable"
 
 /**
@@ -46,6 +47,8 @@ export default function MonthlyProgressPage() {
   const canPay = can("payments:create")
   const canUndo = can("payments:delete")
   const canExport = can("villas:export")
+  // The Payment Application forms show the payments: payments:read.
+  const canApplications = can("payments:read")
   const [toolbarParams, setToolbarParams] = useSearchParams()
   const { params, setParam, setPage, setLimit } = useMonthlyProgressParams()
   const { data, isLoading, isError, error } = useMonthlyProgressQuery(params)
@@ -132,8 +135,19 @@ export default function MonthlyProgressPage() {
         title={t("monthlyProgress.title")}
         subtitle={t("monthlyProgress.subtitle")}
         actions={
-          canPay || canExport ? (
+          canPay || canExport || canApplications ? (
             <>
+              {canApplications && (
+                <PaymentApplicationMenu
+                  path="/monthly-progress/applications"
+                  query={buildMonthlyProgressQueryParams(params, {
+                    forExport: true,
+                  })}
+                  filenameStem="payment-applications"
+                  label={t("paymentApplication.all")}
+                  disabled={isLoading || !data?.meta.total}
+                />
+              )}
               {canPay && (
                 <Button
                   type="button"

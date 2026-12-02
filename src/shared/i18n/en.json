@@ -469,7 +469,10 @@
     "summaryVillasEmpty": "No villas for this contractor",
     "summaryColVillaNumber": "Villa no.",
     "summaryColStartDate": "Start date",
-    "summaryColTargetDate": "Target date"
+    "summaryColTargetDate": "Target date",
+    "civilId": "Civil ID",
+    "civilIdHint": "12 digits",
+    "civilIdInvalid": "The Civil ID must be exactly 12 digits"
   },
   "engineers": {
     "title": "Civil Engineers",
@@ -764,7 +767,9 @@
       "shareInvalid": "Enter a percentage from 0 to 100, up to 2 decimals.",
       "shareOf": "{{share}}% of Department Overhead",
       "expenses": "Additional Expenses",
-      "expensesHint": "Additional expenses ({{amount}}) come from the Department Overhead page."
+      "expensesHint": "Additional expenses ({{amount}}) come from the Department Overhead page.",
+      "workOrderNumber": "Work Order #",
+      "workOrderNumberInvalid": "The work order number must be digits only (up to 20)"
     },
     "deleteImpact": {
       "title": "These go with it",
@@ -1469,7 +1474,11 @@
     "missingWorkOrder_few": "{{count}} villas have unpaid progress without a Work Order Value: enter it on their Villa Budget to work out what is owed.",
     "missingWorkOrder_many": "{{count}} villas have unpaid progress without a Work Order Value: enter it on their Villa Budget to work out what is owed.",
     "missingWorkOrder_other": "{{count}} villas have unpaid progress without a Work Order Value: enter it on their Villa Budget to work out what is owed.",
-    "importPrevious": "Import previous payments"
+    "importPrevious": "Import previous payments",
+    "paidColumn": "Paid",
+    "paidState": "Paid",
+    "notPaidState": "Not paid",
+    "undoOf": "Take back the payment of villa {{name}}"
   },
   "projectBudgets": {
     "title": "Projects Budgets",
@@ -2766,5 +2775,12 @@
     "errors": {
       "tooLong": "A note can be at most 2000 characters"
     }
+  },
+  "paymentApplication": {
+    "column": "Form",
+    "download": "Payment Application form",
+    "all": "Payment Applications",
+    "excel": "Excel",
+    "pdf": "PDF"
   }
 }

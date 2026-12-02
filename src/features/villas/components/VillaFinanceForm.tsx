@@ -29,7 +29,7 @@ const AMOUNTS = [
   "pettyCashMinor",
 ] as const
 type Amount = typeof AMOUNTS[number]
-type Editable = Amount | "salaryShare"
+type Editable = Amount | "salaryShare" | "workOrderNumber"
 
 export const FINANCE_LABEL_KEYS: Record<FinanceField | "budgetMinor", string> =
   {
@@ -64,6 +64,7 @@ export default function VillaFinanceForm({ finance, onDone }: Props) {
         ? textOf(finance.budgetMinor)
         : "",
     workOrderMinor: textOf(finance.workOrderMinor),
+    workOrderNumber: finance.workOrderNumber ?? "",
     materialsMinor: textOf(finance.materialsMinor),
     pettyCashMinor: textOf(finance.pettyCashMinor),
     salaryShare:
@@ -105,6 +106,13 @@ export default function VillaFinanceForm({ finance, onDone }: Props) {
     } else {
       const share = shareText === "" ? null : typedShare
       if (share !== finance.salaryShareBp) input.salaryShareBp = share
+    }
+    // The work order number: empty, or digits only (1 to 20).
+    const number = draft.workOrderNumber.trim()
+    if (number !== "" && !/^\d{1,20}$/.test(number)) {
+      found.workOrderNumber = "villas.finance.workOrderNumberInvalid"
+    } else if ((number || null) !== finance.workOrderNumber) {
+      input.workOrderNumber = number || null
     }
     setErrors(found)
     if (Object.keys(found).length > 0) return
@@ -153,6 +161,16 @@ export default function VillaFinanceForm({ finance, onDone }: Props) {
       )}
       <div className="grid gap-4 sm:grid-cols-2">
         {amountInput("budgetMinor")}
+        <Input
+          label={t("villas.finance.workOrderNumber")}
+          inputMode="numeric"
+          dir="ltr"
+          maxLength={20}
+          placeholder="10786"
+          value={draft.workOrderNumber}
+          error={errors.workOrderNumber}
+          onChange={(e) => change("workOrderNumber")(e.target.value)}
+        />
         {amountInput("workOrderMinor")}
         <div>
           <Input

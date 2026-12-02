@@ -72,12 +72,12 @@ vi.mock("@/features/auth/api", async (importActual) => ({
   }),
 }))
 
-function renderPage(entry = "/monthly-progress") {
+function renderPage(entry = "/monthly-progress", list = rows) {
   http.get.mockImplementation(async (url: string) => {
     if (url === "/monthly-progress") {
       return {
         data: {
-          data: rows,
+          data: list,
           meta: { page: 1, limit: 50, total: 2, totalPages: 1 },
           summary: {
             villaCount: 2,
@@ -160,10 +160,12 @@ describe("Monthly Payments", () => {
     expect(within(v3).getByText("Not paid yet")).toBeTruthy()
     expect(within(v3).getByText("No open works")).toBeTruthy()
     expect(
-      (within(v3).getByRole("button", {
+      (within(v3).getByRole("switch", {
         name: "Pay villa V-3",
       }) as HTMLButtonElement).disabled,
     ).toBe(true)
+    // Not paid yet: the toggle is off.
+    expect(within(v3).getByText("Not paid")).toBeTruthy()
   })
 
   it("pays a villa after confirming the amount and the progress it covers", async () => {
@@ -175,7 +177,7 @@ describe("Monthly Payments", () => {
     renderPage()
 
     fireEvent.click(
-      await screen.findByRole("button", { name: "Pay villa V-2" }),
+      await screen.findByRole("switch", { name: "Pay villa V-2" }),
     )
     const dialog = await screen.findByRole("dialog")
     expect(dialog.textContent).toMatch(/Nile Builders/)
@@ -185,6 +187,30 @@ describe("Monthly Payments", () => {
 
     await waitFor(() =>
       expect(http.post).toHaveBeenCalledWith("/villas/v2/progress-payments"),
+    )
+  })
+
+  it("shows a villa paid up to its progress as Paid, and switching it off takes the payment back", async () => {
+    http.delete.mockResolvedValue({ data: undefined })
+    const paid: MonthlyProgressItem = {
+      ...rows[0]!,
+      villa: { id: "v4", villaNumber: "V-4", location: "Sabah . B3" },
+      currentProgress: 20,
+      unpaidProgress: 0,
+      dueMinor: 0,
+    }
+    renderPage("/monthly-progress", [paid])
+
+    const toggle = await screen.findByRole("switch", {
+      name: "Take back the payment of villa V-4",
+    })
+    expect(toggle.getAttribute("aria-checked")).toBe("true")
+    expect(screen.getAllByText("Paid").length).toBeGreaterThan(0)
+    fireEvent.click(toggle)
+    const dialog = await screen.findByRole("dialog")
+    fireEvent.click(within(dialog).getByRole("button", { name: "Undo" }))
+    await waitFor(() =>
+      expect(http.delete).toHaveBeenCalledWith("/progress-payments/p1"),
     )
   })
 
@@ -239,7 +265,7 @@ describe("Monthly Payments", () => {
     renderPage()
 
     await screen.findByRole("link", { name: "V-2" })
-    expect(screen.queryByRole("button", { name: /^Pay villa/ })).toBeNull()
+    expect(screen.queryByRole("switch", { name: /^Pay villa/ })).toBeNull()
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull()
     expect(
       screen.queryByRole("button", { name: "Import previous payments" }),

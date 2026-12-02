@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/shared/ui/table"
 import type { VillaPaymentHistoryItem } from "../api"
+import PaymentApplicationMenu from "./PaymentApplicationMenu"
 
 type Props = {
   /** The latest first. */
@@ -53,6 +54,9 @@ export default function VillaPaymentHistoryTable({
               {t("monthlyProgress.workOrder")}
             </TableHead>
             <TableHead className={head}>{t("villaPayments.paidBy")}</TableHead>
+            <TableHead className={head}>
+              {t("paymentApplication.column")}
+            </TableHead>
             {canUndo && (
               <TableHead className={head}>
                 <span className="sr-only">{t("common.actions")}</span>
@@ -118,6 +122,14 @@ export default function VillaPaymentHistoryTable({
               </TableCell>
               <TableCell className="px-3 py-2.5 text-xs" dir="auto">
                 {item.paidBy?.name ?? "-"}
+              </TableCell>
+              <TableCell className="px-3 py-2.5">
+                <PaymentApplicationMenu
+                  compact
+                  path={`/progress-payments/${item.id}/application`}
+                  filenameStem="payment-application"
+                  label={t("paymentApplication.download")}
+                />
               </TableCell>
               {canUndo && (
                 <TableCell className="px-3 py-2.5">

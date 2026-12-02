@@ -110,3 +110,6 @@ export type MonthlyProgressResponse = {
 }
 
 export type MonthlyProgressSortField = "villaNumber" | "current" | "unpaid" | "due"
+
+/** The file a Payment Application form comes as. */
+export type ApplicationFormat = "xlsx" | "pdf"

@@ -10,6 +10,7 @@ import {
   Wallet,
   Wrench,
   type LucideIcon,
+  ClipboardList,
 } from "lucide-react"
 import {
   formatBudgetDisplay,
@@ -374,6 +375,11 @@ export default function VillaDetailHeroCard({
         </Fact>
         <Fact icon={CalendarClock} label={t("villas.targetDate")}>
           <span className="tabular-nums">{dateText(villa.targetDate)}</span>
+        </Fact>
+        <Fact icon={ClipboardList} label={t("villas.finance.workOrderNumber")}>
+          <span className="tabular-nums" dir="ltr">
+            {villa.workOrderNumber || "-"}
+          </span>
         </Fact>
         <Fact icon={Wallet} label={t("villas.budgetMajor")}>
           <span className="tabular-nums" dir="ltr">

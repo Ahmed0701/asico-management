@@ -165,6 +165,9 @@ export default function ContractorDetailPage() {
           <DetailField boxed label={t("directory.email")}>
             <DirectoryEmailDisplay value={contractor.email} />
           </DetailField>
+          <DetailField boxed label={t("contractors.civilId")}>
+            <span dir="ltr">{contractor.civilId || "-"}</span>
+          </DetailField>
           <DetailField boxed label={t("contractors.villaCount")}>
             <span className="tabular-nums">
               {can("villas:read") ? (

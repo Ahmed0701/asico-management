@@ -469,7 +469,10 @@
     "summaryVillasEmpty": "لا توجد فلل لهذا المقاول",
     "summaryColVillaNumber": "رقم الفيلا",
     "summaryColStartDate": "تاريخ البدء",
-    "summaryColTargetDate": "التاريخ المستهدف"
+    "summaryColTargetDate": "التاريخ المستهدف",
+    "civilId": "الرقم المدني",
+    "civilIdHint": "12 رقمًا",
+    "civilIdInvalid": "الرقم المدني يجب أن يكون 12 رقمًا بالضبط"
   },
   "engineers": {
     "title": "المهندسون المدنيون",
@@ -764,7 +767,9 @@
       "shareInvalid": "أدخل نسبة من 0 إلى 100، حتى خانتين عشريتين.",
       "shareOf": "{{share}}% من المصاريف العامة للقسم",
       "expenses": "مصروفات إضافية",
-      "expensesHint": "المصروفات الإضافية ({{amount}}) تأتي من صفحة المصاريف العامة للقسم."
+      "expensesHint": "المصروفات الإضافية ({{amount}}) تأتي من صفحة المصاريف العامة للقسم.",
+      "workOrderNumber": "رقم أمر العمل",
+      "workOrderNumberInvalid": "رقم أمر العمل يجب أن يكون أرقامًا فقط (حتى 20 رقمًا)"
     },
     "deleteImpact": {
       "title": "سيُحذف معها",
@@ -1469,7 +1474,11 @@
     "missingWorkOrder_few": "{{count}} فلل لها تقدم غير مدفوع بدون قيمة أمر عمل: أدخلها في ميزانية الفيلا لحساب المستحق.",
     "missingWorkOrder_many": "{{count}} فيلا لها تقدم غير مدفوع بدون قيمة أمر عمل: أدخلها في ميزانية الفيلا لحساب المستحق.",
     "missingWorkOrder_other": "{{count}} فيلا لها تقدم غير مدفوع بدون قيمة أمر عمل: أدخلها في ميزانية الفيلا لحساب المستحق.",
-    "importPrevious": "استيراد الدفعات السابقة"
+    "importPrevious": "استيراد الدفعات السابقة",
+    "paidColumn": "الدفع",
+    "paidState": "مدفوعة",
+    "notPaidState": "غير مدفوعة",
+    "undoOf": "التراجع عن دفعة الفيلا {{name}}"
   },
   "projectBudgets": {
     "title": "ميزانيات المشاريع",
@@ -2766,5 +2775,12 @@
     "errors": {
       "tooLong": "الملاحظة 2000 حرف كحد أقصى"
     }
+  },
+  "paymentApplication": {
+    "column": "النموذج",
+    "download": "نموذج طلب الدفعة",
+    "all": "نماذج طلبات الدفع",
+    "excel": "Excel",
+    "pdf": "PDF"
   }
 }

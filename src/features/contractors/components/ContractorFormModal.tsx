@@ -88,6 +88,7 @@ function Inner({
     name: string
     phone: string
     email: string
+    civilId: string
   } | null>(null)
 
   useEffect(() => {
@@ -96,17 +97,23 @@ function Inner({
 
   const form = useForm<ContractorFormValues>({
     resolver: zodResolver(contractorFormSchema),
-    defaultValues: { name: "", phone: "", email: "" },
+    defaultValues: { name: "", phone: "", email: "", civilId: "" },
   })
 
   useEffect(() => {
     if (isEdit && loaded) {
       const email = directoryEmailFromApi(loaded.email)
-      form.reset({ name: loaded.name, phone: loaded.phone, email })
-      baseline.current = { name: loaded.name, phone: loaded.phone, email }
+      const civilId = loaded.civilId ?? ""
+      form.reset({ name: loaded.name, phone: loaded.phone, email, civilId })
+      baseline.current = {
+        name: loaded.name,
+        phone: loaded.phone,
+        email,
+        civilId,
+      }
     }
     if (!isEdit) {
-      form.reset({ name: "", phone: "", email: "" })
+      form.reset({ name: "", phone: "", email: "", civilId: "" })
       baseline.current = null
     }
   }, [isEdit, loaded, form])
@@ -132,6 +139,7 @@ function Inner({
     const name = values.name.trim()
     const phone = normalizePhoneInput(values.phone)
     const email = directoryEmailForApi(values.email)
+    const civilId = values.civilId.trim() || null
     const baseEmail = baseline.current
       ? directoryEmailForApi(baseline.current.email)
       : null
@@ -142,9 +150,12 @@ function Inner({
           name?: string
           phone?: string
           email?: string | null
+          civilId?: string | null
         } = {}
         if (name !== baseline.current.name) patch.name = name
         if (phone !== baseline.current.phone) patch.phone = phone
+        if (civilId !== (baseline.current.civilId || null))
+          patch.civilId = civilId
         if (DIRECTORY_EMAIL_API_ENABLED && email !== baseEmail) {
           patch.email = email
         }
@@ -160,7 +171,10 @@ function Inner({
         })
       } else {
         await create.mutateAsync({
-          input: stripDirectoryEmailFromPayload({ name, phone, email }),
+          input: {
+            ...stripDirectoryEmailFromPayload({ name, phone, email }),
+            ...(civilId && { civilId }),
+          },
           write: idempotencyWrite(idempotency.getKey()),
         })
       }
@@ -261,6 +275,15 @@ function Inner({
               onBlur={onPhoneBlur}
             />
             <DirectoryEmailFormField control={form.control} name="email" />
+            <FormTextField
+              control={form.control}
+              name="civilId"
+              label={t("contractors.civilId")}
+              placeholder={t("contractors.civilIdHint")}
+              dir="ltr"
+              inputMode="numeric"
+              maxLength={12}
+            />
           </form>
         </Form>
       )}
@@ -271,15 +294,18 @@ function Inner({
         onReload={() => {
           void getContractor(contractorId!).then((fresh) => {
             const freshEmail = directoryEmailFromApi(fresh.email)
+            const freshCivilId = fresh.civilId ?? ""
             form.reset({
               name: fresh.name,
               phone: fresh.phone,
               email: freshEmail,
+              civilId: freshCivilId,
             })
             baseline.current = {
               name: fresh.name,
               phone: fresh.phone,
               email: freshEmail,
+              civilId: freshCivilId,
             }
             ifMatchRef.current = fresh.version
             idempotency.resetKey()

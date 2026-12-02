@@ -7,6 +7,8 @@ export type Contractor = {
   name: string
   phone: string
   email?: string | null
+  // The Kuwaiti Civil ID (12 digits); null until entered.
+  civilId?: string | null
   status: PartyStatus
   villaCount: number
   createdAt: string
@@ -30,12 +32,14 @@ export type CreateContractorInput = {
   name: string
   phone: string
   email?: string | null
+  civilId?: string | null
 }
 
 export type UpdateContractorInput = {
   name?: string
   phone?: string
   email?: string | null
+  civilId?: string | null
   status?: PartyStatus
 }
 

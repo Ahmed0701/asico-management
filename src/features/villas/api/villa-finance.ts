@@ -25,6 +25,8 @@ export type VillaFinance = {
   /** Budget plus variation orders; null without either, or when the budget is not in KWD. */
   totalBudgetMinor: number | null
   workOrderMinor: number | null
+  /** The villa's work order (or contract) number, digits only, shown on the Payment Application form; null when not entered. */
+  workOrderNumber: string | null
   /** The villa's share of the Department Overhead monthly salaries, hundredths of a percent (2500 = 25%). */
   salaryShareBp: number | null
   /** The Department Overhead monthly salaries added up (every employee). */
@@ -92,6 +94,7 @@ export type FinanceField = typeof FINANCE_FIELDS[number]
 /** What a save may change: the villa's budget (in KWD), three costs, and the salary share; null clears one. */
 export type VillaFinanceInput = Partial<Record<"budgetMinor" | "workOrderMinor" | "materialsMinor" | "pettyCashMinor", number | null>> & {
   salaryShareBp?: number | null
+  workOrderNumber?: string | null
 }
 
 /** All of the Department Overhead salaries, in hundredths of a percent. */

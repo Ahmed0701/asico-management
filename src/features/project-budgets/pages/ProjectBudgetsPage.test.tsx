@@ -15,6 +15,7 @@ const row: VillaFinanceListItem = {
   variationOrdersMinor: 6_000_000,
   totalBudgetMinor: 106_000_000,
   workOrderMinor: 70_000_000,
+  workOrderNumber: null,
   salaryShareBp: 2500,
   overheadSalariesMinor: 120_000_000,
   salariesMinor: 30_000_000,
@@ -56,7 +57,9 @@ function renderPage() {
       },
     },
   })
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
   render(
     <QueryClientProvider client={client}>
       <I18nextProvider i18n={i18n}>
@@ -86,23 +89,35 @@ describe("ProjectBudgetsPage", () => {
     // 60% given out of 120,000 KWD: 72,000 allocated, 40% (48,000) left.
     expect(screen.getByText(/60% · .*72,000/)).toBeTruthy()
     expect(screen.getByText(/40% · .*48,000/)).toBeTruthy()
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("60")
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
+      "60",
+    )
     // The villa's salaries show its share.
     expect(screen.getByText("25%")).toBeTruthy()
   })
 
   it("edits a villa's budget from the list, writing the villa's own figures", async () => {
     renderPage()
-    http.put.mockResolvedValue({ data: { data: { ...row, budgetMinor: 120_000_000, version: 4 } } })
+    http.put.mockResolvedValue({
+      data: { data: { ...row, budgetMinor: 120_000_000, version: 4 } },
+    })
 
-    fireEvent.click(await screen.findByRole("button", { name: /Edit the budget figures of villa V-12/ }))
-    fireEvent.change(screen.getByLabelText(/Villa Budget/), { target: { value: "120000" } })
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /Edit the budget figures of villa V-12/,
+      }),
+    )
+    fireEvent.change(screen.getByLabelText(/Villa Budget/), {
+      target: { value: "120000" },
+    })
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
 
     await waitFor(() => expect(http.put).toHaveBeenCalled())
     const [url, body, options] = http.put.mock.calls[0]!
     expect(url).toBe("/villas/v1/finance")
     expect(body).toEqual({ budgetMinor: 120_000_000 })
-    expect((options as { headers: Record<string, string> }).headers["If-Match"]).toBe("3")
+    expect(
+      (options as { headers: Record<string, string> }).headers["If-Match"],
+    ).toBe("3")
   })
 })

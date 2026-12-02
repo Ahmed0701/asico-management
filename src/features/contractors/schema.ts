@@ -18,6 +18,13 @@ export const contractorFormSchema = z.object({
       { message: "validation.phoneInvalid" },
     ),
   email: optionalEmailField,
+  // The Kuwaiti Civil ID: empty, or exactly 12 digits.
+  civilId: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || /^\d{12}$/.test(value), {
+      message: "contractors.civilIdInvalid",
+    }),
 })
 
 export type ContractorFormValues = z.infer<typeof contractorFormSchema>

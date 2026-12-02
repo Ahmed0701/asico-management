@@ -7,6 +7,7 @@ import Button from "@/shared/ui/Button"
 import Icon from "@/shared/ui/Icon"
 import { TableBodySkeleton } from "@/shared/ui/loading-skeletons"
 import { Progress } from "@/shared/ui/progress"
+import { Switch } from "@/shared/ui/switch"
 import {
   Table,
   TableBody,
@@ -31,7 +32,7 @@ function SortHead({ field, label, sortOf, onSort, end }: SortHeadProps) {
   const mode = sortOf(field)
   return (
     <TableHead
-      className={cn("px-4 py-2.5", end && "text-end")}
+      className={cn("px-3 py-2.5", end && "text-end")}
       aria-sort={
         mode === "desc" ? "descending" : mode === "asc" ? "ascending" : "none"
       }
@@ -85,12 +86,14 @@ export default function MonthlyProgressTable({
   const { t, i18n } = useTranslation()
   const locale = i18n.language === "ar" ? "ar-EG-u-nu-latn" : "en-GB"
   const kwd = (minor: number) => formatBudgetDisplay(minor, "KWD", locale)
-  const columnCount = 8 + (canPay ? 1 : 0)
+  // The paid toggle: shown to whoever may pay or take a payment back.
+  const showToggle = canPay || canUndo
+  const columnCount = 8 + (showToggle ? 1 : 0)
   const sort = { sortOf, onSort }
 
   return (
     <div className="list-surface overflow-x-auto">
-      <Table className="min-w-260">
+      <Table>
         <TableHeader>
           <TableRow className="list-head-row">
             <SortHead
@@ -98,13 +101,13 @@ export default function MonthlyProgressTable({
               label={t("monthlyProgress.villaNumber")}
               {...sort}
             />
-            <TableHead className="px-4 py-2.5">
+            <TableHead className="px-3 py-2.5">
               {t("monthlyProgress.contractor")}
             </TableHead>
-            <TableHead className="px-4 py-2.5">
+            <TableHead className="px-3 py-2.5">
               {t("monthlyProgress.lastUpdate")}
             </TableHead>
-            <TableHead className="px-4 py-2.5">
+            <TableHead className="px-3 py-2.5">
               {t("monthlyProgress.lastPayment")}
             </TableHead>
             <SortHead
@@ -117,7 +120,7 @@ export default function MonthlyProgressTable({
               label={t("monthlyProgress.unpaid")}
               {...sort}
             />
-            <TableHead className="px-4 py-2.5 text-end">
+            <TableHead className="px-3 py-2.5 text-end">
               {t("monthlyProgress.workOrder")}
             </TableHead>
             <SortHead
@@ -126,9 +129,9 @@ export default function MonthlyProgressTable({
               end
               {...sort}
             />
-            {canPay && (
-              <TableHead className="px-4 py-2.5">
-                <span className="sr-only">{t("common.actions")}</span>
+            {showToggle && (
+              <TableHead className="px-3 py-2.5">
+                {t("monthlyProgress.paidColumn")}
               </TableHead>
             )}
           </TableRow>
@@ -140,7 +143,7 @@ export default function MonthlyProgressTable({
             <TableRow>
               <TableCell
                 colSpan={columnCount}
-                className="list-empty px-4 py-10 text-center text-sm text-muted-foreground"
+                className="list-empty px-3 py-10 text-center text-sm text-muted-foreground"
               >
                 {t("monthlyProgress.empty")}
               </TableCell>
@@ -151,22 +154,22 @@ export default function MonthlyProgressTable({
                 key={row.villa.id}
                 tone={row.dueMinor > 0 ? "success" : undefined}
               >
-                <TableCell className="px-4 py-3 text-sm font-medium">
+                <TableCell className="px-3 py-3 text-sm font-medium">
                   <VillaCell
                     id={row.villa.id}
                     villaNumber={row.villa.villaNumber}
                     sub={row.villa.location}
                   />
                 </TableCell>
-                <TableCell className="px-4 py-3 text-sm" dir="auto">
+                <TableCell className="px-3 py-3 text-sm" dir="auto">
                   <PersonCell name={row.contractor?.name} />
                 </TableCell>
-                <TableCell className="px-4 py-3 text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                <TableCell className="px-3 py-3 text-xs text-muted-foreground tabular-nums">
                   {row.lastUpdatedAt
                     ? formatDateTime(row.lastUpdatedAt)
                     : t("monthlyProgress.noWorks")}
                 </TableCell>
-                <TableCell className="px-4 py-3 text-xs whitespace-nowrap">
+                <TableCell className="px-3 py-3 text-xs">
                   {row.lastPayment ? (
                     <div className="grid gap-0.5">
                       <span className="font-semibold tabular-nums" dir="ltr">
@@ -176,7 +179,8 @@ export default function MonthlyProgressTable({
                         {t("monthlyProgress.paidUpTo", {
                           ratio: row.lastPayment.ratio,
                         })}
-                        {" · "}
+                      </span>
+                      <span className="text-muted-foreground tabular-nums">
                         {formatDateTime(row.lastPayment.paidAt)}
                       </span>
                       {canUndo && (
@@ -196,8 +200,8 @@ export default function MonthlyProgressTable({
                     </span>
                   )}
                 </TableCell>
-                <TableCell className="px-4 py-3">
-                  <div className="flex min-w-28 items-center gap-2">
+                <TableCell className="px-3 py-3">
+                  <div className="flex min-w-20 items-center gap-2">
                     <Progress
                       value={row.currentProgress}
                       className="h-1.5 flex-1"
@@ -209,7 +213,7 @@ export default function MonthlyProgressTable({
                 </TableCell>
                 <TableCell
                   className={cn(
-                    "px-4 py-3 text-sm font-semibold tabular-nums",
+                    "px-3 py-3 text-sm font-semibold tabular-nums",
                     row.unpaidProgress > 0
                       ? "text-success"
                       : "text-muted-foreground",
@@ -218,7 +222,7 @@ export default function MonthlyProgressTable({
                   {row.unpaidProgress > 0 ? `+${row.unpaidProgress}%` : "0%"}
                 </TableCell>
                 <TableCell
-                  className="px-4 py-3 text-end text-sm tabular-nums whitespace-nowrap"
+                  className="px-3 py-3 text-end text-sm tabular-nums whitespace-nowrap"
                   dir="ltr"
                 >
                   {row.workOrderMinor === null ? (
@@ -231,27 +235,23 @@ export default function MonthlyProgressTable({
                 </TableCell>
                 <TableCell
                   className={cn(
-                    "px-4 py-3 text-end text-sm font-semibold tabular-nums whitespace-nowrap",
+                    "px-3 py-3 text-end text-sm font-semibold tabular-nums whitespace-nowrap",
                     row.dueMinor > 0 ? "text-success" : "text-muted-foreground",
                   )}
                   dir="ltr"
                 >
                   {row.dueMinor > 0 ? kwd(row.dueMinor) : "-"}
                 </TableCell>
-                {canPay && (
-                  <TableCell className="px-4 py-3">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="primary"
-                      disabled={row.dueMinor <= 0 || busyId === row.villa.id}
-                      onClick={() => onPay(row)}
-                      aria-label={t("monthlyProgress.payOf", {
-                        name: row.villa.villaNumber,
-                      })}
-                    >
-                      {t("monthlyProgress.pay")}
-                    </Button>
+                {showToggle && (
+                  <TableCell className="px-3 py-3">
+                    <PaidToggle
+                      row={row}
+                      canPay={canPay}
+                      canUndo={canUndo}
+                      busy={busyId === row.villa.id}
+                      onPay={onPay}
+                      onUndo={onUndo}
+                    />
                   </TableCell>
                 )}
               </TableRow>
@@ -260,5 +260,55 @@ export default function MonthlyProgressTable({
         </TableBody>
       </Table>
     </div>
+  )
+}
+
+type PaidToggleProps = {
+  row: MonthlyProgressItem
+  canPay: boolean
+  canUndo: boolean
+  busy: boolean
+  onPay: (row: MonthlyProgressItem) => void
+  onUndo: (row: MonthlyProgressItem) => void
+}
+
+/**
+ * A villa's paid toggle: on ("Paid") once its last payment covers its progress now, off ("Not paid") while money is owed.
+ * Switching it on pays what is owed; switching it off takes the last payment back. Both ask first. It cannot be switched
+ * on with nothing to pay (no progress since the last payment, or no Work Order Value).
+ */
+function PaidToggle({
+  row,
+  canPay,
+  canUndo,
+  busy,
+  onPay,
+  onUndo,
+}: PaidToggleProps) {
+  const { t } = useTranslation()
+  const paid = row.lastPayment !== null && row.unpaidProgress <= 0
+  const canSwitch = paid ? canUndo : canPay && row.dueMinor > 0
+  const label = t(paid ? "monthlyProgress.undoOf" : "monthlyProgress.payOf", {
+    name: row.villa.villaNumber,
+  })
+  return (
+    <label className="inline-flex items-center gap-2 whitespace-nowrap">
+      <Switch
+        checked={paid}
+        disabled={!canSwitch || busy}
+        aria-label={label}
+        title={label}
+        onCheckedChange={(next) => (next ? onPay(row) : onUndo(row))}
+        className="data-[state=checked]:bg-success"
+      />
+      <span
+        className={cn(
+          "text-xs font-medium",
+          paid ? "text-success" : "text-muted-foreground",
+        )}
+      >
+        {t(paid ? "monthlyProgress.paidState" : "monthlyProgress.notPaidState")}
+      </span>
+    </label>
   )
 }

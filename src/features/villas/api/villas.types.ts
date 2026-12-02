@@ -49,6 +49,8 @@ export type VillaListItem = {
   id: string
   villaNumber: string
   ownerName: string | null
+  /** The work order (or contract) number, digits only, entered on the Villa Budget; null when not entered. */
+  workOrderNumber?: string | null
   villaType: VillaType | null
   area: string
   areaId: string
