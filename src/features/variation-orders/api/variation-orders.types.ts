@@ -1,5 +1,5 @@
 export const VARIATION_ORDER_STATUSES = ["PENDING", "PAID"] as const
-export type VariationOrderStatus = (typeof VARIATION_ORDER_STATUSES)[number]
+export type VariationOrderStatus = typeof VARIATION_ORDER_STATUSES[number]
 
 export type VariationOrderFile = {
   id: string

@@ -15,7 +15,12 @@ type Props = {
   total: number | undefined
 }
 
-type Tile = { key: string; icon: LucideIcon; tone: string; count: number }
+type Tile = {
+  key: string
+  icon: LucideIcon
+  tone: string
+  count: number
+}
 
 /**
  * The electrical engineers at a glance: how many, how many are active, how many have a user account (and so see only

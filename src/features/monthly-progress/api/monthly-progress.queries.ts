@@ -11,6 +11,8 @@ import {
   addManualPayment,
   getVillaPaymentHistory,
   listMonthlyProgress,
+  getDonePayments,
+  payContractorMonth,
   payVilla,
   undoPayment,
 } from "./monthly-progress.api"
@@ -19,12 +21,20 @@ import type {
   MonthlyProgressParams,
 } from "./monthly-progress.types"
 
+/** A payment made before the system, for one villa. */
+type ManualPaymentArgs = {
+  villaId: string
+  input: ManualPaymentInput
+}
+
 export const monthlyProgressKeys = {
   all: ["monthly-progress"] as const,
   list: (params: MonthlyProgressParams) =>
     [...monthlyProgressKeys.all, "list", params] as const,
   villa: (villaId: string) =>
     [...monthlyProgressKeys.all, "villa", villaId] as const,
+  done: (month: string | undefined) =>
+    [...monthlyProgressKeys.all, "done", month ?? "latest"] as const,
 }
 
 const SORT_PATTERN = /^(villaNumber|current|unpaid|due)(:(asc|desc))?$/
@@ -68,6 +78,15 @@ export function useMonthlyProgressQuery(
 }
 
 /** A villa's payment history; `enabled` false waits (the card loads when it is opened). */
+/** The Done Payments page: one month's payments by contractor (the latest month when none is given). */
+export function useDonePaymentsQuery(month: string | undefined) {
+  return useQuery({
+    queryKey: monthlyProgressKeys.done(month),
+    queryFn: ({ signal }) => getDonePayments(month, signal),
+    retry: 1,
+  })
+}
+
 export function useVillaPaymentHistoryQuery(villaId: string, enabled = true) {
   return useQuery({
     queryKey: monthlyProgressKeys.villa(villaId),
@@ -86,10 +105,19 @@ export function usePayVillaMutation() {
   })
 }
 
+export function usePayContractorMonthMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (contractorId: string) => payContractorMonth(contractorId),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: monthlyProgressKeys.all }),
+  })
+}
+
 export function useAddManualPaymentMutation() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (args: { villaId: string; input: ManualPaymentInput }) =>
+    mutationFn: (args: ManualPaymentArgs) =>
       addManualPayment(args.villaId, args.input),
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: monthlyProgressKeys.all }),

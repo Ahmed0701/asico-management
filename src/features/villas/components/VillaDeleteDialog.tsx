@@ -4,7 +4,7 @@ import { ConfirmModal } from "@/shared/ui/Modal"
 import { useVillaDeletionImpactQuery, type VillaDeletionImpact } from "../api"
 
 // The order the records are listed in.
-const KINDS: (keyof VillaDeletionImpact)[] = [
+const KINDS: Array<keyof VillaDeletionImpact> = [
   "openWorks",
   "smallWorks",
   "siteReports",
@@ -22,6 +22,19 @@ const KINDS: (keyof VillaDeletionImpact)[] = [
   "inspectionReports",
 ]
 
+type DeletedVilla = {
+  id: string
+  villaNumber: string
+}
+
+type Props = {
+  /** The villa to delete; null keeps the dialog closed. */
+  villa: DeletedVilla | null
+  pending: boolean
+  onConfirm: () => void
+  onClose: () => void
+}
+
 /**
  * Confirms deleting a villa, and says first what goes with it: every open work, small work, payment... that belongs to
  * it is deleted too.
@@ -31,13 +44,7 @@ export default function VillaDeleteDialog({
   pending,
   onConfirm,
   onClose,
-}: {
-  /** The villa to delete; null keeps the dialog closed. */
-  villa: { id: string; villaNumber: string } | null
-  pending: boolean
-  onConfirm: () => void
-  onClose: () => void
-}) {
+}: Props) {
   const { t } = useTranslation()
   const impact = useVillaDeletionImpactQuery(villa?.id)
   const records = impact.data

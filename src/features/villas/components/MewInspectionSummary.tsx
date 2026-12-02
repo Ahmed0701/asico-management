@@ -17,7 +17,12 @@ type Props = {
   reports: MewReport[]
 }
 
-type Tile = { key: string; icon: LucideIcon; tone: string; count: number }
+type Tile = {
+  key: string
+  icon: LucideIcon
+  tone: string
+  count: number
+}
 
 /**
  * The MEW Inspection list at a glance: how many villas wait for the inspection, how many have its day set, how many are past
@@ -44,7 +49,9 @@ export default function MewInspectionSummary({ rows, total, reports }: Props) {
       icon: CalendarX,
       tone: "bg-danger-soft text-danger",
       count: rows.filter(
-        (row) => row.mewInspectionDate !== null && daysUntil(row.mewInspectionDate) < 0,
+        (row) =>
+          row.mewInspectionDate !== null &&
+          daysUntil(row.mewInspectionDate) < 0,
       ).length,
     },
     {
@@ -57,7 +64,10 @@ export default function MewInspectionSummary({ rows, total, reports }: Props) {
   const partial = total !== undefined && total > rows.length
 
   return (
-    <section aria-label={t("mewInspection.summary.label")} className="mb-4 grid gap-2">
+    <section
+      aria-label={t("mewInspection.summary.label")}
+      className="mb-4 grid gap-2"
+    >
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((tile) => (
           <li

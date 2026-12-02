@@ -36,6 +36,7 @@ import OwnerNotesRoute from "@/features/owner-notes/pages/OwnerNotesRoute"
 import StoreRoute from "@/features/store/pages/StoreRoute"
 import ItemReferenceRoute from "@/features/store/pages/ItemReferenceRoute"
 import MonthlyProgressRoute from "@/features/monthly-progress/pages/MonthlyProgressRoute"
+import DonePaymentsRoute from "@/features/monthly-progress/pages/DonePaymentsRoute"
 import ProjectBudgetsRoute from "@/features/project-budgets/pages/ProjectBudgetsRoute"
 import DepartmentOverheadRoute from "@/features/overhead/pages/DepartmentOverheadRoute"
 import ForemanMissionsRoute from "@/features/foreman-missions/pages/ForemanMissionsRoute"
@@ -88,6 +89,7 @@ export const router = createBrowserRouter([
               { path: "maintenance", Component: MaintenanceRoute },
               { path: "owner-notes", Component: OwnerNotesRoute },
               { path: "monthly-progress", Component: MonthlyProgressRoute },
+              { path: "monthly-progress/done", Component: DonePaymentsRoute },
               { path: "project-budgets", Component: ProjectBudgetsRoute },
               {
                 path: "department-overhead",

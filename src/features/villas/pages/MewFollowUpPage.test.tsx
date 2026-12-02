@@ -165,7 +165,10 @@ describe("MEW follow up", () => {
     renderPage()
     await screen.findByRole("link", { name: "V-1" })
     const listCall = http.get.mock.calls.find(([url]) => url === "/villas")!
-    expect(listCall[1].params).toMatchObject({ mewFollowUp: "true", mewInspectionPassed: "false" })
+    expect(listCall[1].params).toMatchObject({
+      mewFollowUp: "true",
+      mewInspectionPassed: "false",
+    })
   })
 
   it("only reads the list without villas:inspection", async () => {

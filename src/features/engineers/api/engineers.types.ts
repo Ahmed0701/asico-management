@@ -47,5 +47,8 @@ export type EngineersListResponse = {
 /** The answer to moving every villa of an engineer to another one. */
 export type TransferVillasResult = {
   moved: number
-  to: { id: string; name: string }
+  to: {
+    id: string
+    name: string
+  }
 }

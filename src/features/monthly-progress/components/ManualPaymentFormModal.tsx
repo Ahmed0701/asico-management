@@ -50,10 +50,10 @@ function today(): string {
  * The ratios a payment on `day` has to fit between: more than the payment on or before that day, less than the next
  * one. The same rule the server checks.
  */
-export function ratioBounds(
-  items: VillaPaymentHistoryItem[],
-  day: string,
-): { from: number; to: number | null } {
+export function ratioBounds(items: VillaPaymentHistoryItem[], day: string): {
+  from: number
+  to: number | null
+} {
   const start = new Date(`${day}T00:00:00.000Z`).getTime()
   const before = items.find((item) => new Date(item.paidAt).getTime() <= start)
   const after = [...items]
@@ -130,14 +130,22 @@ export default function ManualPaymentFormModal({
     ) {
       found.ratio = "villaPayments.manual.ratioInvalid"
     }
-    if (amountMinor === null || amountMinor < 0 || amountMinor > MAX_AMOUNT_MINOR) {
+    if (
+      amountMinor === null ||
+      amountMinor < 0 ||
+      amountMinor > MAX_AMOUNT_MINOR
+    ) {
       found.amount = "villaPayments.manual.amountInvalid"
     }
     if (values.note.trim().length > 2000) {
       found.note = "villaPayments.manual.noteInvalid"
     }
     setErrors(found)
-    if (Object.keys(found).length > 0 || ratio === null || amountMinor === null) {
+    if (
+      Object.keys(found).length > 0 ||
+      ratio === null ||
+      amountMinor === null
+    ) {
       return
     }
     const input: ManualPaymentInput = {
@@ -239,7 +247,9 @@ export default function ManualPaymentFormModal({
                   variant="ghost"
                   className="h-auto px-1 py-0 text-xs text-accent"
                   onClick={() =>
-                    set("amount")(minorUnitsToMajorString(suggestedMinor, "KWD"))
+                    set("amount")(
+                      minorUnitsToMajorString(suggestedMinor, "KWD"),
+                    )
                   }
                 >
                   {t("villaPayments.manual.useSuggested")}

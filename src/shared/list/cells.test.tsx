@@ -26,7 +26,9 @@ describe("the list cells", () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole("link", { name: "V-12" }).getAttribute("href")).toBe("/villas/v1")
+    expect(
+      screen.getByRole("link", { name: "V-12" }).getAttribute("href"),
+    ).toBe("/villas/v1")
     expect(screen.getByText("Sabah . B1 . 12")).toBeTruthy()
   })
 

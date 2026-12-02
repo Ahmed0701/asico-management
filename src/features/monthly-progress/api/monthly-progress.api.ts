@@ -1,6 +1,8 @@
 import { api, unwrap } from "@/shared/api/client"
 import type { ApiSuccess } from "@/shared/api/types"
 import type {
+  ContractorMonthPayment,
+  DonePayments,
   MonthlyProgressParams,
   MonthlyProgressResponse,
   ManualPaymentInput,
@@ -51,6 +53,30 @@ export async function payVilla(villaId: string): Promise<ProgressPayment> {
   return unwrap(
     api.post<ApiSuccess<ProgressPayment>>(
       `/villas/${villaId}/progress-payments`,
+    ),
+  )
+}
+
+/** The payments made in a month (the latest with payments when none is given), by contractor. */
+export async function getDonePayments(
+  month: string | undefined,
+  signal?: AbortSignal,
+): Promise<DonePayments> {
+  return unwrap(
+    api.get<ApiSuccess<DonePayments>>("/progress-payments/done", {
+      params: month ? { month } : {},
+      signal,
+    }),
+  )
+}
+
+/** Pays every villa of the contractor what it is owed now: its month. */
+export async function payContractorMonth(
+  contractorId: string,
+): Promise<ContractorMonthPayment> {
+  return unwrap(
+    api.post<ApiSuccess<ContractorMonthPayment>>(
+      `/contractors/${contractorId}/progress-payments`,
     ),
   )
 }

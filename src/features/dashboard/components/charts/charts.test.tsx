@@ -26,8 +26,22 @@ describe("chart scales", () => {
 
 describe("the open works by phase", () => {
   const rows = [
-    { elecPhaseId: "a", name: "Ceiling piping", notStarted: 1, inProgress: 2, delayed: 3, done: 4 },
-    { elecPhaseId: "b", name: "Wiring", notStarted: 0, inProgress: 0, delayed: 0, done: 0 },
+    {
+      elecPhaseId: "a",
+      name: "Ceiling piping",
+      notStarted: 1,
+      inProgress: 2,
+      delayed: 3,
+      done: 4,
+    },
+    {
+      elecPhaseId: "b",
+      name: "Wiring",
+      notStarted: 0,
+      inProgress: 0,
+      delayed: 0,
+      done: 0,
+    },
   ]
 
   it("names every segment with its phase, status and count, and totals each phase", () => {
@@ -37,7 +51,9 @@ describe("the open works by phase", () => {
     expect(screen.getByText("10")).toBeTruthy()
     // A segment a status (none for a zero count), each one named for screen readers.
     expect(screen.getAllByRole("button")).toHaveLength(4)
-    expect(screen.getByRole("button", { name: /Ceiling piping.*3/ })).toBeTruthy()
+    expect(
+      screen.getByRole("button", { name: /Ceiling piping.*3/ }),
+    ).toBeTruthy()
   })
 
   it("adds each status up over every phase in the legend", () => {

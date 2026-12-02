@@ -1478,7 +1478,16 @@
     "paidColumn": "الدفع",
     "paidState": "مدفوعة",
     "notPaidState": "غير مدفوعة",
-    "undoOf": "التراجع عن دفعة الفيلا {{name}}"
+    "undoOf": "التراجع عن دفعة الفيلا {{name}}",
+    "payMonth": "دفع الشهر",
+    "payMonthTitle": "دفع شهر المقاول",
+    "payMonthBody": "هل تريد دفع {{amount}} إلى {{name}} عن {{count}} فيلا، كل فيلا حتى تقدّمها الحالي؟ تُسجَّل لكل فيلا دفعة في سجلها.",
+    "monthPaid_zero": "تم دفع {{amount}} إلى {{name}} عن {{count}} فيلا.",
+    "monthPaid_one": "تم دفع {{amount}} إلى {{name}} عن فيلا واحدة.",
+    "monthPaid_two": "تم دفع {{amount}} إلى {{name}} عن فيلتين.",
+    "monthPaid_few": "تم دفع {{amount}} إلى {{name}} عن {{count}} فلل.",
+    "monthPaid_many": "تم دفع {{amount}} إلى {{name}} عن {{count}} فيلا.",
+    "monthPaid_other": "تم دفع {{amount}} إلى {{name}} عن {{count}} فيلا."
   },
   "projectBudgets": {
     "title": "ميزانيات المشاريع",
@@ -2782,5 +2791,21 @@
     "all": "نماذج طلبات الدفع",
     "excel": "Excel",
     "pdf": "PDF"
+  },
+  "donePayments": {
+    "button": "الدفعات المنجزة",
+    "title": "الدفعات المنجزة",
+    "subtitle": "الدفعات المدفوعة للمقاولين شهرًا بشهر، مجمّعة حسب المقاول والفيلا.",
+    "back": "العودة إلى الدفعات الشهرية",
+    "month": "الشهر",
+    "monthTotal": "المدفوع هذا الشهر",
+    "empty": "لم تُدفع أي دفعة بعد.",
+    "emptyMonth": "لم تُدفع أي دفعة في هذا الشهر.",
+    "paymentCount_zero": "لا دفعات",
+    "paymentCount_one": "دفعة واحدة",
+    "paymentCount_two": "دفعتان",
+    "paymentCount_few": "{{count}} دفعات",
+    "paymentCount_many": "{{count}} دفعة",
+    "paymentCount_other": "{{count}} دفعة"
   }
 }

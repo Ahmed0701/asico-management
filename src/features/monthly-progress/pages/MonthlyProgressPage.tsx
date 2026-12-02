@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
-import { useSearchParams } from "react-router"
+import { Link, useSearchParams } from "react-router"
 import { useTranslation } from "react-i18next"
 import { usePermissions } from "@/features/auth/api"
 import ContractorSelect from "@/features/contractors/components/ContractorSelect"
@@ -26,8 +26,10 @@ import {
   monthlyProgressKeys,
   useMonthlyProgressParams,
   useMonthlyProgressQuery,
+  usePayContractorMonthMutation,
   usePayVillaMutation,
   useUndoPaymentMutation,
+  type MonthlyContractorDue,
   type MonthlyProgressItem,
   type MonthlyProgressSortField,
 } from "../api"
@@ -73,6 +75,11 @@ export default function MonthlyProgressPage() {
   const pay = usePayVillaMutation()
   const undo = useUndoPaymentMutation()
   const [paying, setPaying] = useState<MonthlyProgressItem | null>(null)
+  // The contractor whose month is about to be paid (asked first).
+  const payMonth = usePayContractorMonthMutation()
+  const [payingMonth, setPayingMonth] = useState<MonthlyContractorDue | null>(
+    null,
+  )
   const [undoing, setUndoing] = useState<MonthlyProgressItem | null>(null)
   const [importOpen, setImportOpen] = useState(false)
   const qc = useQueryClient()
@@ -115,6 +122,25 @@ export default function MonthlyProgressPage() {
     }
   }
 
+  const confirmPayMonth = async () => {
+    const contractor = payingMonth?.contractor
+    if (!contractor) return
+    try {
+      const result = await payMonth.mutateAsync(contractor.id)
+      toast.success(
+        t("monthlyProgress.monthPaid", {
+          amount: kwd(result.totalMinor),
+          count: result.count,
+          name: contractor.name,
+        }),
+      )
+    } catch (err) {
+      toast.error(toApiError(err).message)
+    } finally {
+      setPayingMonth(null)
+    }
+  }
+
   const confirmUndo = async () => {
     if (!undoing?.lastPayment) return
     try {
@@ -137,6 +163,14 @@ export default function MonthlyProgressPage() {
         actions={
           canPay || canExport || canApplications ? (
             <>
+              {canApplications && (
+                <Link
+                  to="/monthly-progress/done"
+                  className="inline-flex items-center rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium transition hover:bg-muted"
+                >
+                  {t("donePayments.button")}
+                </Link>
+              )}
               {canApplications && (
                 <PaymentApplicationMenu
                   path="/monthly-progress/applications"
@@ -210,6 +244,11 @@ export default function MonthlyProgressPage() {
           summary={summary}
           selectedId={params.contractorId}
           onSelect={(id) => setParam("contractorId", id)}
+          canPay={canPay}
+          onPayMonth={setPayingMonth}
+          payingId={
+            payMonth.isPending ? payingMonth?.contractor?.id : undefined
+          }
         />
       )}
 
@@ -268,6 +307,25 @@ export default function MonthlyProgressPage() {
             : ""
         }
         confirmPending={pay.isPending}
+      />
+      <ConfirmModal
+        open={payingMonth !== null}
+        onClose={() => setPayingMonth(null)}
+        onConfirm={confirmPayMonth}
+        closeOnConfirm={false}
+        title={t("monthlyProgress.payMonthTitle")}
+        confirmLabel={t("monthlyProgress.payMonth")}
+        confirmVariant="primary"
+        message={
+          payingMonth
+            ? t("monthlyProgress.payMonthBody", {
+                amount: kwd(payingMonth.dueMinor),
+                count: payingMonth.villaCount,
+                name: payingMonth.contractor?.name ?? "",
+              })
+            : ""
+        }
+        confirmPending={payMonth.isPending}
       />
       <ConfirmModal
         open={undoing !== null}

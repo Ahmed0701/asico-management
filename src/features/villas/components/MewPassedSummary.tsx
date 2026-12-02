@@ -17,7 +17,12 @@ type Props = {
   reports: MewReport[]
 }
 
-type Tile = { key: string; icon: LucideIcon; tone: string; count: number }
+type Tile = {
+  key: string
+  icon: LucideIcon
+  tone: string
+  count: number
+}
 
 /**
  * The MEW Inspection Passed list at a glance: how many villas passed, how many in the last 7 days and this month, and how
@@ -41,7 +46,9 @@ export default function MewPassedSummary({ rows, total, reports }: Props) {
       icon: CalendarDays,
       tone: "bg-open-soft text-open",
       count: rows.filter(
-        (row) => row.mewInspectionPassed && daysSince(row.mewInspectionPassed.at, now) < 7,
+        (row) =>
+          row.mewInspectionPassed &&
+          daysSince(row.mewInspectionPassed.at, now) < 7,
       ).length,
     },
     {
@@ -50,7 +57,11 @@ export default function MewPassedSummary({ rows, total, reports }: Props) {
       tone: "bg-accent/10 text-accent",
       count: rows.filter((row) => {
         const at = passedAt(row)
-        return at !== null && at.getFullYear() === now.getFullYear() && at.getMonth() === now.getMonth()
+        return (
+          at !== null &&
+          at.getFullYear() === now.getFullYear() &&
+          at.getMonth() === now.getMonth()
+        )
       }).length,
     },
     {
@@ -63,7 +74,10 @@ export default function MewPassedSummary({ rows, total, reports }: Props) {
   const partial = total !== undefined && total > rows.length
 
   return (
-    <section aria-label={t("mewInspectionPassed.summary.label")} className="mb-4 grid gap-2">
+    <section
+      aria-label={t("mewInspectionPassed.summary.label")}
+      className="mb-4 grid gap-2"
+    >
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((tile) => (
           <li

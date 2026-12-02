@@ -113,3 +113,54 @@ export type MonthlyProgressSortField = "villaNumber" | "current" | "unpaid" | "d
 
 /** The file a Payment Application form comes as. */
 export type ApplicationFormat = "xlsx" | "pdf"
+
+/** A contractor's month paid in one go: how many villas, the total, and each payment. */
+export type ContractorMonthPayment = {
+  count: number
+  totalMinor: number
+  payments: ProgressPayment[]
+}
+
+/** A month with payments: how many, and their total. */
+export type DonePaymentMonth = {
+  /** "2026-12" */
+  month: string
+  count: number
+  totalMinor: number
+}
+
+/** A payment made, on the Done Payments page: the progress it covered, from the payment before it. */
+export type DonePayment = {
+  id: string
+  villa: MonthlyProgressVilla
+  fromRatio: number
+  ratio: number
+  amountMinor: number
+  workOrderMinor: number
+  paidAt: string
+  paidBy: DonePaymentRecorder | null
+  manual: boolean
+  note: string | null
+}
+
+/** Who recorded a payment. */
+export type DonePaymentRecorder = {
+  id: string
+  name: string
+}
+
+/** One contractor's payments in the month (no contractor: null). */
+export type DonePaymentGroup = {
+  contractor: MonthlyProgressContractor | null
+  count: number
+  totalMinor: number
+  payments: DonePayment[]
+}
+
+/** The Done Payments page: the months with payments, and the month shown, by contractor. */
+export type DonePayments = {
+  months: DonePaymentMonth[]
+  month: string | null
+  totalMinor: number
+  groups: DonePaymentGroup[]
+}

@@ -14,13 +14,20 @@ import {
 } from "@/shared/ui/form"
 import { SearchSelect } from "@/shared/ui/search-select"
 
-export type TransferVillasTarget = { id: string; name: string }
+export type TransferVillasTarget = {
+  id: string
+  name: string
+}
 
 type FormValues = { toEngineerId: string }
 
 type Props = {
   /** The engineer whose villas move; null keeps the dialog closed. */
-  from: { id: string; name: string; villaCount: number } | null
+  from: {
+    id: string
+    name: string
+    villaCount: number
+  } | null
   /** The engineers that can take the villas (the active ones); the engineer itself is left out here. */
   targets: TransferVillasTarget[]
   targetsLoading?: boolean

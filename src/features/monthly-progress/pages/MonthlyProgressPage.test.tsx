@@ -214,6 +214,24 @@ describe("Monthly Payments", () => {
     )
   })
 
+  it("pays a contractor's month after confirming the total and the villas", async () => {
+    http.post.mockResolvedValue({
+      data: { data: { count: 1, totalMinor: 6_000_000, payments: [] } },
+    })
+    renderPage()
+
+    fireEvent.click(await screen.findByRole("button", { name: "Pay month" }))
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog.textContent).toMatch(/Nile Builders/)
+    expect(dialog.textContent).toMatch(/6,000/)
+    fireEvent.click(within(dialog).getByRole("button", { name: "Pay month" }))
+    await waitFor(() =>
+      expect(http.post).toHaveBeenCalledWith(
+        "/contractors/c1/progress-payments",
+      ),
+    )
+  })
+
   it("takes back a villa's last payment after confirming", async () => {
     http.delete.mockResolvedValue({ data: undefined })
     renderPage()
@@ -266,6 +284,7 @@ describe("Monthly Payments", () => {
 
     await screen.findByRole("link", { name: "V-2" })
     expect(screen.queryByRole("switch", { name: /^Pay villa/ })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Pay month" })).toBeNull()
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull()
     expect(
       screen.queryByRole("button", { name: "Import previous payments" }),

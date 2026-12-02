@@ -21,6 +21,12 @@ const OPTIONS_STALE_MS = 5 * 60 * 1000
 
 const SORT_PATTERN = /^(name|createdAt)(:(asc|desc))?$/
 
+/** Moving an engineer's villas: the engineer, and the one they go to. */
+type TransferVillasArgs = {
+  id: string
+  toEngineerId: string
+}
+
 export const electricalEngineersKeys = {
   all: ["electrical-engineers"] as const,
   list: (params: ElectricalEngineersListParams) =>
@@ -178,7 +184,7 @@ export function useUpdateElectricalEngineerMutation() {
 export function useTransferElectricalEngineerVillasMutation() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, toEngineerId }: { id: string; toEngineerId: string }) =>
+    mutationFn: ({ id, toEngineerId }: TransferVillasArgs) =>
       api.transferElectricalEngineerVillas(id, toEngineerId),
     onError: (err) => onElectricalEngineersForbidden(qc, toApiError(err)),
     onSuccess: () => {

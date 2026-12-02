@@ -3,11 +3,23 @@ import { api, unwrap } from "@/shared/api/client"
 import type { ApiSuccess } from "@/shared/api/types"
 
 /** A villa's MEW inspection report (one PDF). */
+/** Who uploaded a report. */
+export type MewReportUploader = {
+  id: string
+  name: string
+}
+
+/** A report to upload, for one villa. */
+type UploadMewReportArgs = {
+  villaId: string
+  file: File
+}
+
 export type MewReport = {
   villaId: string
   name: string
   size: number
-  uploadedBy: { id: string; name: string } | null
+  uploadedBy: MewReportUploader | null
   uploadedAt: string
 }
 
@@ -80,7 +92,7 @@ export function useMewReportsQuery(villaIds: string[]) {
 export function useUploadMewReportMutation() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (args: { villaId: string; file: File }) =>
+    mutationFn: (args: UploadMewReportArgs) =>
       uploadMewReport(args.villaId, args.file),
     onSuccess: () => qc.invalidateQueries({ queryKey: mewReportKeys.all }),
   })

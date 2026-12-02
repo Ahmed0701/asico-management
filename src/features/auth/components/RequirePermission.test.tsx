@@ -8,7 +8,10 @@ import RequirePermission from "./RequirePermission"
 
 function renderGuard(
   permissions: string[],
-  options: { engineerScope?: boolean; notForEngineer?: boolean } = {},
+  options: {
+    engineerScope?: boolean
+    notForEngineer?: boolean
+  } = {},
 ) {
   const qc = new QueryClient()
   qc.setQueryData(meQueryKey, {

@@ -4,13 +4,19 @@ import { formatBudgetDisplay } from "@/features/villas/api/budget"
 import { cn } from "@/shared/lib/cn"
 import { Avatar } from "@/shared/list/cells"
 import { Card } from "@/shared/ui/PageHeader"
-import type { MonthlyProgressSummary } from "../api"
+import Button from "@/shared/ui/Button"
+import type { MonthlyContractorDue, MonthlyProgressSummary } from "../api"
 
 type Props = {
   summary: MonthlyProgressSummary
   /** The contractor whose villas the list shows, if one. */
   selectedId: string | undefined
   onSelect: (contractorId: string | undefined) => void
+  /** Paying a contractor's month is offered to who may pay. */
+  canPay?: boolean
+  onPayMonth?: (entry: MonthlyContractorDue) => void
+  /** The contractor whose month is being paid. */
+  payingId?: string
 }
 
 /**
@@ -21,6 +27,9 @@ export default function ContractorDuesCard({
   summary,
   selectedId,
   onSelect,
+  canPay = false,
+  onPayMonth,
+  payingId,
 }: Props) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language === "ar" ? "ar-EG-u-nu-latn" : "en-GB"
@@ -119,6 +128,21 @@ export default function ContractorDuesCard({
                     {kwd(entry.dueMinor)}
                   </span>
                 </button>
+                {canPay &&
+                  entry.contractor &&
+                  entry.dueMinor > 0 &&
+                  onPayMonth && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="success"
+                      className="mt-1.5 w-full"
+                      disabled={payingId === entry.contractor.id}
+                      onClick={() => onPayMonth(entry)}
+                    >
+                      {t("monthlyProgress.payMonth")}
+                    </Button>
+                  )}
               </li>
             )
           })}

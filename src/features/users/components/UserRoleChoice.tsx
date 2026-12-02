@@ -4,7 +4,10 @@ import Button from "@/shared/ui/Button"
 import { cn } from "@/shared/lib/cn"
 import type { UserRole } from "../api"
 
-const CHOICES: { role: UserRole; icon: typeof ShieldCheck }[] = [
+const CHOICES: {
+  role: UserRole
+  icon: typeof ShieldCheck
+}[] = [
   { role: "EMPLOYEE", icon: HardHat },
   { role: "ADMIN", icon: ShieldCheck },
 ]

@@ -227,7 +227,10 @@ export default function MewInspectionTable({
                     <TableCell className="px-4 py-3">
                       <div className="flex flex-col items-start gap-1.5">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground whitespace-nowrap">
-                          <span aria-hidden className="size-1.5 rounded-full bg-current" />
+                          <span
+                            aria-hidden
+                            className="size-1.5 rounded-full bg-current"
+                          />
                           {t("mewInspection.notPassedYet")}
                         </span>
                         {canEdit && (

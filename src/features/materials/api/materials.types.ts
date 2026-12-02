@@ -201,13 +201,19 @@ export const MATERIAL_ORDER_STATUSES = [
   "NOT_DELIVERED",
   "NOT_REQUIRED",
 ] as const
-export type MaterialOrderStatus = (typeof MATERIAL_ORDER_STATUSES)[number]
+export type MaterialOrderStatus = typeof MATERIAL_ORDER_STATUSES[number]
 
 /** One villa's switchgear or cables: its MR, PO and due dates (YYYY-MM-DD) and what came. */
 export type MaterialOrder = {
-  villa: { id: string; villaNumber: string }
+  villa: {
+    id: string
+    villaNumber: string
+  }
   type: FactoryType
-  factory: { id: string; name: string } | null
+  factory: {
+    id: string
+    name: string
+  } | null
   mrDate: string | null
   poDate: string | null
   dueDate: string | null

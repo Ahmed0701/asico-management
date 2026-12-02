@@ -1478,7 +1478,16 @@
     "paidColumn": "Paid",
     "paidState": "Paid",
     "notPaidState": "Not paid",
-    "undoOf": "Take back the payment of villa {{name}}"
+    "undoOf": "Take back the payment of villa {{name}}",
+    "payMonth": "Pay month",
+    "payMonthTitle": "Pay the contractor's month",
+    "payMonthBody": "Pay {{name}} {{amount}} for {{count}} villas, each up to its progress now? Each villa gets its own payment in its history.",
+    "monthPaid_zero": "Paid {{amount}} to {{name}} for {{count}} villas.",
+    "monthPaid_one": "Paid {{amount}} to {{name}} for {{count}} villa.",
+    "monthPaid_two": "Paid {{amount}} to {{name}} for {{count}} villas.",
+    "monthPaid_few": "Paid {{amount}} to {{name}} for {{count}} villas.",
+    "monthPaid_many": "Paid {{amount}} to {{name}} for {{count}} villas.",
+    "monthPaid_other": "Paid {{amount}} to {{name}} for {{count}} villas."
   },
   "projectBudgets": {
     "title": "Projects Budgets",
@@ -2782,5 +2791,21 @@
     "all": "Payment Applications",
     "excel": "Excel",
     "pdf": "PDF"
+  },
+  "donePayments": {
+    "button": "Done Payments",
+    "title": "Done Payments",
+    "subtitle": "The payments made to the contractors, month by month, grouped by contractor and villa.",
+    "back": "Back to Monthly Payments",
+    "month": "Month",
+    "monthTotal": "Paid this month",
+    "empty": "No payment has been made yet.",
+    "emptyMonth": "No payment was made in this month.",
+    "paymentCount_zero": "{{count}} payments",
+    "paymentCount_one": "{{count}} payment",
+    "paymentCount_two": "{{count}} payments",
+    "paymentCount_few": "{{count}} payments",
+    "paymentCount_many": "{{count}} payments",
+    "paymentCount_other": "{{count}} payments"
   }
 }
