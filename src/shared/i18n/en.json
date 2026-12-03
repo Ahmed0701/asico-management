@@ -97,7 +97,8 @@
     "payments": "Payments",
     "monthlyProgress": "Monthly Payments",
     "projectBudgets": "Projects Budgets",
-    "departmentOverhead": "Department Overhead"
+    "departmentOverhead": "Department Overhead",
+    "donePayments": "Done Payments"
   },
   "directory": {
     "transferVillas": {

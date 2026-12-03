@@ -13,6 +13,7 @@ import { useUiStore } from "../lib/store"
 import Icon from "../ui/Icon"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
 import Brand from "./Brand"
+import SidebarUserCard from "./SidebarUserCard"
 import SidebarVillasExportButton from "./SidebarVillasExportButton"
 import { NAV_GROUPS, NAV_ICONS, type NavGroup, type NavItem } from "./navItems"
 import { useSidebarCounts } from "./useSidebarCounts"
@@ -96,8 +97,8 @@ function SidebarNavItem({
         collapsed &&
           "lg:!grid lg:size-11 lg:shrink-0 lg:place-items-center lg:gap-0 lg:p-0",
         isActive
-          ? "bg-accent/10 text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
-          : "text-muted-foreground hover:bg-muted/80 hover:text-foreground",
+          ? "bg-gradient-to-r from-accent/16 via-accent/8 to-transparent text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_24%,transparent)] rtl:bg-gradient-to-l"
+          : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
       )}
     >
       {/* The bar on the inline-start edge of the page you are on. */}
@@ -113,8 +114,8 @@ function SidebarNavItem({
         className={cn(
           "relative grid size-7 shrink-0 place-items-center rounded-lg transition-all duration-200",
           isActive
-            ? "bg-accent text-accent-foreground shadow-sm shadow-accent/30"
-            : "bg-muted/70 text-muted-foreground group-hover/item:bg-card group-hover/item:text-accent group-hover/item:shadow-sm",
+            ? "bg-accent text-accent-foreground shadow-md shadow-accent/35"
+            : "bg-muted/70 text-muted-foreground group-hover/item:-translate-y-px group-hover/item:bg-card group-hover/item:text-accent group-hover/item:shadow-sm",
           collapsed && "lg:size-9 lg:rounded-xl",
         )}
       >
@@ -129,8 +130,10 @@ function SidebarNavItem({
       </span>
       <span
         className={cn(
-          "min-w-0 flex-1 truncate text-start",
-          isActive && "font-semibold",
+          "min-w-0 flex-1 truncate text-start transition-transform duration-200",
+          isActive
+            ? "font-semibold"
+            : "group-hover/item:translate-x-0.5 rtl:group-hover/item:-translate-x-0.5",
           collapsed && "lg:hidden",
         )}
       >
@@ -199,7 +202,7 @@ function SidebarNavGroup({
   const listId = `nav-group-${group.key}`
 
   return (
-    <div className="mb-3">
+    <div className="mb-4">
       <button
         type="button"
         onClick={onToggle}
@@ -213,6 +216,15 @@ function SidebarNavGroup({
           collapsed && "lg:hidden",
         )}
       >
+        <span
+          aria-hidden
+          className={cn(
+            "size-1.5 shrink-0 rounded-full transition-colors",
+            holdsCurrentPage
+              ? "bg-accent"
+              : "bg-accent/35 group-hover/head:bg-accent/70",
+          )}
+        />
         <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/90 group-hover/head:text-foreground">
           {t(`nav.${group.key}`)}
         </span>
@@ -381,6 +393,12 @@ export default function Sidebar() {
               collapsed && "lg:px-2",
             )}
           >
+            <div className="mb-2">
+              <SidebarUserCard
+                collapsed={collapsed}
+                onNavigate={() => setMobileOpen(false)}
+              />
+            </div>
             <div
               className={cn(
                 "rounded-xl border border-border/80 bg-muted/40 p-1 shadow-xs",

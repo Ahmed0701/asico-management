@@ -123,6 +123,7 @@ export const NAV_ITEM_PERMISSIONS: Record<string, PermissionCode | undefined> =
     ownerNotes: "owner-notes:read",
     foremanMissions: "foreman-missions:read",
     monthlyProgress: "villas:read",
+    donePayments: "payments:read",
     projectBudgets: "villas:read",
     departmentOverhead: "overhead:read",
     materials: "materials:read",
@@ -142,6 +143,7 @@ export const NAV_ITEM_PERMISSIONS: Record<string, PermissionCode | undefined> =
 export const NAV_ITEMS_HIDDEN_FOR_ENGINEER: ReadonlySet<string> = new Set([
   "projectBudgets",
   "monthlyProgress",
+  "donePayments",
 ])
 
 export function canAccess(

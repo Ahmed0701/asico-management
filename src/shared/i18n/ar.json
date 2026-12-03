@@ -97,7 +97,8 @@
     "payments": "المدفوعات",
     "monthlyProgress": "الدفعات الشهرية",
     "projectBudgets": "ميزانيات المشاريع",
-    "departmentOverhead": "المصاريف العامة للقسم"
+    "departmentOverhead": "المصاريف العامة للقسم",
+    "donePayments": "الدفعات المنجزة"
   },
   "directory": {
     "transferVillas": {

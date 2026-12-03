@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   Boxes,
   Factory,
   BriefcaseBusiness,
@@ -59,6 +60,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   ownerNotes: StickyNote,
   foremanMissions: ListTodo,
   monthlyProgress: TrendingUp,
+  donePayments: BadgeCheck,
   projectBudgets: Landmark,
   departmentOverhead: BriefcaseBusiness,
   materials: Package,
@@ -78,7 +80,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/", key: "dashboard", end: true },
       { to: "/villas", key: "villas", end: true },
-      { to: "/monthly-progress", key: "monthlyProgress" },
+      { to: "/monthly-progress", key: "monthlyProgress", end: true },
+      { to: "/monthly-progress/done", key: "donePayments" },
       { to: "/project-budgets", key: "projectBudgets" },
       { to: "/department-overhead", key: "departmentOverhead" },
       { to: "/materials", key: "materials" },
