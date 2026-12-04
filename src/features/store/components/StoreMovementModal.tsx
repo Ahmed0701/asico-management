@@ -239,28 +239,31 @@ function Inner({
               type="date"
             />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormSelectField
-              control={form.control}
-              name="warehouseId"
-              label={
-                kind === "TRANSFER"
-                  ? t("store.fromStore")
-                  : t("store.storeLabel")
-              }
-              options={storeOptions}
-              placeholder={t("store.pickStore")}
-            />
-            {kind === "TRANSFER" && (
+          {/* The store is asked only when there is more than one. */}
+          {(storeOptions.length > 1 || kind === "TRANSFER") && (
+            <div className="grid gap-4 sm:grid-cols-2">
               <FormSelectField
                 control={form.control}
-                name="toWarehouseId"
-                label={t("store.toStore")}
-                options={storeOptions.filter((o) => o.value !== warehouseId)}
+                name="warehouseId"
+                label={
+                  kind === "TRANSFER"
+                    ? t("store.fromStore")
+                    : t("store.storeLabel")
+                }
+                options={storeOptions}
                 placeholder={t("store.pickStore")}
               />
-            )}
-          </div>
+              {kind === "TRANSFER" && (
+                <FormSelectField
+                  control={form.control}
+                  name="toWarehouseId"
+                  label={t("store.toStore")}
+                  options={storeOptions.filter((o) => o.value !== warehouseId)}
+                  placeholder={t("store.pickStore")}
+                />
+              )}
+            </div>
+          )}
           <FormSearchSelectField
             control={form.control}
             name="itemId"

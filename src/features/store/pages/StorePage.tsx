@@ -205,7 +205,8 @@ export default function StorePage() {
           </div>
         }
       />
-      {warehouses.data && storeId && (
+      {/* The stores, when there is more than one to choose from. */}
+      {warehouses.data && warehouses.data.length > 1 && storeId && (
         <Tabs
           value={storeId}
           onChange={setStore}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { SearchSelect } from "@/shared/ui/search-select"
-import { useForm } from "react-hook-form"
+import { useForm, useFormContext } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslation } from "react-i18next"
 import { useElecPhaseOptionsQuery } from "@/features/elec-phases/api"
@@ -416,6 +416,7 @@ function OpenWorkSharedFields({
   takenPhaseIds: ReadonlySet<string>
 }) {
   const { t } = useTranslation()
+  const { setValue } = useFormContext<OpenWorkEditFormValues>()
   return (
     <>
       <FormField
@@ -462,7 +463,24 @@ function OpenWorkSharedFields({
             render={({ field, fieldState }) => (
               <FormItem className="gap-2">
                 <FormLabel>{t("openWorks.fieldStatus")}</FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
+                <Select
+                  value={field.value}
+                  onValueChange={(status) => {
+                    field.onChange(status)
+                    // Done is always 100% and Not started always 0%: the progress follows, so the two never disagree.
+                    if (status === "DONE") {
+                      setValue("progress", 100, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      })
+                    } else if (status === "NOT_STARTED") {
+                      setValue("progress", 0, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      })
+                    }
+                  }}
+                >
                   <FormControl>
                     <SelectTrigger className="w-full">
                       <SelectValue />

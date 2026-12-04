@@ -21,6 +21,8 @@ import StorePage from "./StorePage"
 
 const mutlaa = { id: "w1", name: "Mutlaa" }
 const khitan = { id: "w2", name: "Khitan" }
+// The stores the server answers; most tests keep two, to cover moving between them.
+let storeList = [mutlaa, khitan]
 
 const cable: StoreItem = {
   id: "i1",
@@ -215,7 +217,7 @@ function renderPage(path = "/store") {
         },
       })
     if (url === "/store/warehouses")
-      return Promise.resolve({ data: { data: [mutlaa, khitan] } })
+      return Promise.resolve({ data: { data: storeList } })
     if (url === "/store/factories")
       return Promise.resolve({
         data: {
@@ -296,6 +298,23 @@ beforeEach(async () => {
 })
 
 describe("StorePage", () => {
+  it("shows no store tabs when there is only one store (Mutlaa)", async () => {
+    storeList = [mutlaa]
+    try {
+      renderPage()
+      await screen.findByText("Cable 4mm")
+      expect(screen.queryByRole("tab", { name: "Mutlaa" })).toBeNull()
+      expect(http.get).toHaveBeenCalledWith(
+        "/store/items",
+        expect.objectContaining({
+          params: expect.objectContaining({ warehouseId: "w1" }),
+        }),
+      )
+    } finally {
+      storeList = [mutlaa, khitan]
+    }
+  })
+
   it("shows the stock of each item, flags the low ones, and counts them at the top", async () => {
     renderPage()
 

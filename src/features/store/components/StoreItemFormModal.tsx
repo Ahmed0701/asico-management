@@ -387,15 +387,17 @@ function Inner({ item, defaultWarehouseId, onClose }: Omit<Props, "open">) {
                 inputMode="decimal"
                 placeholder="0"
               />
-              <FormSelectField
-                control={form.control}
-                name="openingWarehouseId"
-                label={t("store.openingStore")}
-                options={(warehouses.data ?? []).map((w) => ({
-                  value: w.id,
-                  label: w.name,
-                }))}
-              />
+              {(warehouses.data?.length ?? 0) > 1 && (
+                <FormSelectField
+                  control={form.control}
+                  name="openingWarehouseId"
+                  label={t("store.openingStore")}
+                  options={(warehouses.data ?? []).map((w) => ({
+                    value: w.id,
+                    label: w.name,
+                  }))}
+                />
+              )}
             </div>
           )}
           <FormTextareaField
