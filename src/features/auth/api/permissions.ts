@@ -1,6 +1,6 @@
 import type { MeDto } from "./auth.types"
 
-/** Every permission code from docs/permissions.md (96). */
+/** Every permission code from docs/permissions.md (105). */
 export const ALL_PERMISSION_CODES = [
   "villas:read",
   "villas:detail",
@@ -71,6 +71,10 @@ export const ALL_PERMISSION_CODES = [
   "owner-notes:create",
   "owner-notes:update",
   "owner-notes:delete",
+  "todos:read",
+  "todos:create",
+  "todos:update",
+  "todos:delete",
   "store:read",
   "store:create",
   "store:update",
@@ -121,6 +125,7 @@ export const NAV_ITEM_PERMISSIONS: Record<string, PermissionCode | undefined> =
     mewInspection: "villas:read",
     maintenance: "maintenance:read",
     ownerNotes: "owner-notes:read",
+    todos: "todos:read",
     foremanMissions: "foreman-missions:read",
     monthlyProgress: "villas:read",
     donePayments: "payments:read",
@@ -144,6 +149,7 @@ export const NAV_ITEMS_HIDDEN_FOR_ENGINEER: ReadonlySet<string> = new Set([
   "projectBudgets",
   "monthlyProgress",
   "donePayments",
+  "todos",
 ])
 
 export function canAccess(

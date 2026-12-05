@@ -17,6 +17,7 @@ const v12: VillaVendors = {
   villa: { id: "v1", villaNumber: "V-12", location: "Sabah . B1 . 12" },
   switchgear: { id: "f1", name: "Gulf Switchgear" },
   cable: null,
+  finishingFittings: "BY_OWNER",
   version: 4,
   listedAt: "2026-11-18T08:00:00.000Z",
 }
@@ -24,6 +25,7 @@ const v15: VillaVendors = {
   villa: { id: "v2", villaNumber: "V-15", location: "Sabah . B1 . 15" },
   switchgear: null,
   cable: null,
+  finishingFittings: null,
   version: 1,
   listedAt: "2026-11-18T08:00:00.000Z",
 }
@@ -107,6 +109,7 @@ describe("VendorsPage", () => {
     )!
     expect(within(row).getByText("Gulf Switchgear")).toBeTruthy()
     expect(within(row).getByText("Not assigned")).toBeTruthy()
+    expect(within(row).getByText("By Owner")).toBeTruthy()
     expect(within(row).queryByRole("combobox")).toBeNull()
     const empty = screen.getByRole("link", { name: "V-15" }).closest("tr")!
     expect(empty.getAttribute("data-row-tone")).toBe("warn")
@@ -150,6 +153,37 @@ describe("VendorsPage", () => {
     // Only what changed is sent.
     expect(body).toEqual({ cableFactoryId: "f3" })
     expect(config.headers["If-Match"]).toBe("4")
+  })
+
+  it("sets who supplies the finishing fittings from the form", async () => {
+    renderPage()
+    http.put.mockResolvedValue({
+      data: { data: { ...v12, finishingFittings: "BY_COMPANY" } },
+    })
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Assign the factories of villa V-12",
+      }),
+    )
+    const dialog = await screen.findByRole("dialog")
+    const fittings = within(dialog).getByLabelText(
+      "Finishing Fittings",
+    ) as HTMLSelectElement
+    expect(fittings.value).toBe("BY_OWNER")
+    expect(Array.from(fittings.options).map((o) => o.text)).toEqual([
+      "Not chosen",
+      "By Owner",
+      "By Company",
+    ])
+    fireEvent.change(fittings, { target: { value: "BY_COMPANY" } })
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Save changes" }),
+    )
+
+    await waitFor(() => expect(http.put).toHaveBeenCalled())
+    const [, body] = http.put.mock.calls[0]!
+    expect(body).toEqual({ finishingFittings: "BY_COMPANY" })
   })
 
   it("adds a villa from the form and assigns its factories in the same go", async () => {

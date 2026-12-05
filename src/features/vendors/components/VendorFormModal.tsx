@@ -11,7 +11,9 @@ import {
   useAddVendorVillaMutation,
   useAssignVillaVendorsMutation,
   useAvailableVendorVillasQuery,
+  FINISHING_FITTINGS,
   type AssignedFactory,
+  type FinishingFittings,
   type VillaVendors,
   type VillaVendorsInput,
 } from "../api"
@@ -26,6 +28,7 @@ type Values = {
   villaId: string
   switchgearFactoryId: string
   cableFactoryId: string
+  finishingFittings: FinishingFittings | ""
 }
 
 /**
@@ -42,6 +45,7 @@ export default function VendorFormModal({ row, onClose }: Props) {
     villaId: row?.villa.id ?? "",
     switchgearFactoryId: row?.switchgear?.id ?? "",
     cableFactoryId: row?.cable?.id ?? "",
+    finishingFittings: row?.finishingFittings ?? "",
   })
   const [villaError, setVillaError] = useState<string | undefined>()
   const [formError, setFormError] = useState<string | null>(null)
@@ -70,6 +74,7 @@ export default function VendorFormModal({ row, onClose }: Props) {
     setFormError(null)
     const switchgear = values.switchgearFactoryId || null
     const cable = values.cableFactoryId || null
+    const fittings = values.finishingFittings || null
     try {
       let version = row?.version
       if (!row) {
@@ -81,6 +86,9 @@ export default function VendorFormModal({ row, onClose }: Props) {
         input.switchgearFactoryId = switchgear
       }
       if (cable !== (row?.cable?.id ?? null)) input.cableFactoryId = cable
+      if (fittings !== (row?.finishingFittings ?? null)) {
+        input.finishingFittings = fittings
+      }
       if (Object.keys(input).length > 0 && version !== undefined) {
         await assign.mutateAsync({ villaId: values.villaId, input, version })
       }
@@ -162,6 +170,21 @@ export default function VendorFormModal({ row, onClose }: Props) {
           }
           placeholder={t("vendors.notAssigned")}
           options={optionsOf("CABLE", row?.cable)}
+        />
+        <Select
+          label={t("vendors.finishingFittings")}
+          value={values.finishingFittings}
+          onChange={(e) =>
+            setValues((v) => ({
+              ...v,
+              finishingFittings: e.target.value as FinishingFittings | "",
+            }))
+          }
+          placeholder={t("vendors.notChosen")}
+          options={FINISHING_FITTINGS.map((value) => ({
+            value,
+            label: t(`vendors.fittings.${value}`),
+          }))}
         />
         <p className="text-xs text-muted-foreground">{t("vendors.formHint")}</p>
         {formError && (

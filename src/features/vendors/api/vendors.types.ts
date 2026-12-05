@@ -1,6 +1,10 @@
 import type { FactoryType } from "@/features/materials/api"
 import type { PaginatedMeta } from "@/shared/api/types"
 
+/** Who supplies a villa's finishing fittings. */
+export const FINISHING_FITTINGS = ["BY_OWNER", "BY_COMPANY"] as const
+export type FinishingFittings = typeof FINISHING_FITTINGS[number]
+
 export type AssignedFactory = {
   id: string
   name: string
@@ -17,6 +21,8 @@ export type VillaVendors = {
   villa: VendorVilla
   switchgear: AssignedFactory | null
   cable: AssignedFactory | null
+  /** Who supplies the finishing fittings; null while not chosen. */
+  finishingFittings: FinishingFittings | null
   version: number
   /** When the villa was added to the Vendors list; null while it is not on it. */
   listedAt: string | null
@@ -55,4 +61,5 @@ export type VillaVendorsResponse = {
 export type VillaVendorsInput = {
   switchgearFactoryId?: string | null
   cableFactoryId?: string | null
+  finishingFittings?: FinishingFittings | null
 }

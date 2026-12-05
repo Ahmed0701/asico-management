@@ -311,7 +311,7 @@ export default function Sidebar() {
       )}
       <aside
         className={cn(
-          "fixed inset-y-0 inset-s-0 z-40 flex w-64 flex-col overflow-hidden border-e border-border bg-card transition-all duration-200 lg:sticky lg:top-0 lg:z-10 lg:h-screen lg:translate-x-0",
+          "fixed inset-y-0 inset-s-0 z-40 flex w-64 flex-col overflow-hidden border-e border-border bg-card transition-all duration-200 lg:z-30 lg:translate-x-0",
           "bg-[linear-gradient(180deg,var(--card)_0%,color-mix(in_oklab,var(--card)_86%,var(--background))_100%)]",
           mobileOpen
             ? "translate-x-0 shadow-2xl"

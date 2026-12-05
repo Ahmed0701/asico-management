@@ -1,6 +1,9 @@
 import { useQueries } from "@tanstack/react-query"
 import { usePermissions } from "@/features/auth/api"
-import type { PermissionCode } from "@/features/auth/api/permissions"
+import {
+  NAV_ITEMS_HIDDEN_FOR_ENGINEER,
+  type PermissionCode,
+} from "@/features/auth/api/permissions"
 import { api } from "@/shared/api/client"
 import type { PaginatedMeta } from "@/shared/api/types"
 import { SIDEBAR_COUNT_KEY } from "./sidebarCountKey"
@@ -61,6 +64,12 @@ const COUNTS = [
     params: { done: "false" },
   },
   {
+    key: "todos",
+    permission: "todos:read",
+    path: "/todos",
+    params: { done: "false" },
+  },
+  {
     key: "store",
     permission: "store:read",
     path: "/store/items",
@@ -95,7 +104,11 @@ async function countOf(
 
 /** The count of each counted sidebar entry the user may open (missing while it loads, or when they may not). */
 export function useSidebarCounts(): Record<string, number | undefined> {
-  const { can } = usePermissions()
+  const { can, engineerScope } = usePermissions()
+  // A menu entry a user linked to an electrical engineer never sees is never counted for it either.
+  const allowed = (c: typeof COUNTS[number]) =>
+    can(c.permission) &&
+    !(engineerScope && NAV_ITEMS_HIDDEN_FOR_ENGINEER.has(c.key))
 
   // Refreshed after every change made in the app by the query client itself (shared/api/queryClient.ts), as soon as
   // the server confirms it.
@@ -103,7 +116,7 @@ export function useSidebarCounts(): Record<string, number | undefined> {
     queries: COUNTS.map((c) => ({
       queryKey: [...KEY, c.key],
       queryFn: () => countOf(c.path, c.params),
-      enabled: can(c.permission),
+      enabled: allowed(c),
       staleTime: 30_000,
       refetchInterval: 60_000,
       retry: false,
@@ -111,9 +124,6 @@ export function useSidebarCounts(): Record<string, number | undefined> {
   })
 
   return Object.fromEntries(
-    COUNTS.map((c, i) => [
-      c.key,
-      can(c.permission) ? results[i]?.data : undefined,
-    ]),
+    COUNTS.map((c, i) => [c.key, allowed(c) ? results[i]?.data : undefined]),
   )
 }

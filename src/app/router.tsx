@@ -32,6 +32,8 @@ import MaterialsRoute from "@/features/materials/pages/MaterialsRoute"
 import MaterialItemsRoute from "@/features/materials/pages/MaterialItemsRoute"
 import VendorsRoute from "@/features/vendors/pages/VendorsRoute"
 import MaintenanceSolvedRoute from "@/features/maintenance/pages/MaintenanceSolvedRoute"
+import TodosRoute from "@/features/todos/pages/TodosRoute"
+import TodosDoneRoute from "@/features/todos/pages/TodosDoneRoute"
 import OwnerNotesRoute from "@/features/owner-notes/pages/OwnerNotesRoute"
 import StoreRoute from "@/features/store/pages/StoreRoute"
 import ItemReferenceRoute from "@/features/store/pages/ItemReferenceRoute"
@@ -88,6 +90,8 @@ export const router = createBrowserRouter([
               { path: "villas/open-works", Component: OpenWorksPage },
               { path: "maintenance", Component: MaintenanceRoute },
               { path: "owner-notes", Component: OwnerNotesRoute },
+              { path: "todos", Component: TodosRoute },
+              { path: "todos/done", Component: TodosDoneRoute },
               { path: "monthly-progress", Component: MonthlyProgressRoute },
               { path: "monthly-progress/done", Component: DonePaymentsRoute },
               { path: "project-budgets", Component: ProjectBudgetsRoute },

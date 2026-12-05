@@ -12,6 +12,7 @@ import {
   HardHat,
   LayoutDashboard,
   ListTodo,
+  SquareCheckBig,
   Map,
   NotebookPen,
   Package,
@@ -59,6 +60,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   maintenance: Toolbox,
   ownerNotes: StickyNote,
   foremanMissions: ListTodo,
+  todos: SquareCheckBig,
   monthlyProgress: TrendingUp,
   donePayments: BadgeCheck,
   projectBudgets: Landmark,
@@ -80,6 +82,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/", key: "dashboard", end: true },
       { to: "/villas", key: "villas", end: true },
+      { to: "/todos", key: "todos" },
       { to: "/monthly-progress", key: "monthlyProgress", end: true },
       { to: "/monthly-progress/done", key: "donePayments" },
       { to: "/project-budgets", key: "projectBudgets" },

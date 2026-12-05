@@ -73,7 +73,7 @@ export default function VillaVendorsTable({
   onRemove,
 }: Props) {
   const { t } = useTranslation()
-  const columnCount = canEdit ? 4 : 3
+  const columnCount = canEdit ? 5 : 4
 
   return (
     <div className="list-surface overflow-x-auto">
@@ -90,6 +90,9 @@ export default function VillaVendorsTable({
               {t("vendors.switchgear")}
             </TableHead>
             <TableHead className="px-4 py-2.5">{t("vendors.cable")}</TableHead>
+            <TableHead className="px-4 py-2.5">
+              {t("vendors.finishingFittings")}
+            </TableHead>
             {canEdit && (
               <TableHead className="px-4 py-2.5">
                 <span className="sr-only">{t("common.actions")}</span>
@@ -127,6 +130,15 @@ export default function VillaVendorsTable({
                 </TableCell>
                 <TableCell className="px-4 py-3">
                   <FactoryCell type="CABLE" assigned={row.cable} />
+                </TableCell>
+                <TableCell className="px-4 py-3 text-sm">
+                  {row.finishingFittings ? (
+                    t(`vendors.fittings.${row.finishingFittings}`)
+                  ) : (
+                    <span className="text-muted-foreground">
+                      {t("vendors.notChosen")}
+                    </span>
+                  )}
                 </TableCell>
                 {canEdit && (
                   <TableCell className="px-4 py-3">

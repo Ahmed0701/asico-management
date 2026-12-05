@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 const I18N_FORM_ERROR =
-  /^(dailyReports\.|smallWorks\.|openWorks\.|siteReports\.|dailyLabour\.|validation\.)/
+  /^(dailyReports\.|smallWorks\.|openWorks\.|todos\.|siteReports\.|dailyLabour\.|validation\.)/
 
 export default function I18nFormError({
   message,

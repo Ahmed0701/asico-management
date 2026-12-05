@@ -20,6 +20,7 @@ describe("VillaVendorsCard", () => {
           villa: { id: "v1", villaNumber: "V-12", location: "" },
           switchgear: { id: "f1", name: "Gulf Switchgear" },
           cable: null,
+          finishingFittings: "BY_COMPANY",
           version: 3,
           listedAt: "2026-11-18T08:00:00.000Z",
         },
@@ -46,6 +47,8 @@ describe("VillaVendorsCard", () => {
     expect(
       within(cable).getByText("Not assigned on the Vendors page"),
     ).toBeTruthy()
+    const fittings = screen.getByRole("region", { name: "Finishing Fittings" })
+    expect(within(fittings).getByText("By Company")).toBeTruthy()
     expect(http.get).toHaveBeenCalledWith("/villas/v1/vendors")
     expect(screen.getByText("1 of 2 assigned")).toBeTruthy()
     expect(
