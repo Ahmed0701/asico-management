@@ -35,6 +35,7 @@ export async function listVillaVendors(
   if (params.search) query.search = params.search
   if (params.factoryId) query.factoryId = params.factoryId
   if (params.missing) query.missing = params.missing
+  if (params.fittings) query.fittings = params.fittings
   if (params.sort) query.sort = params.sort
   const res = await api.get<VillaVendorsResponse>("/material-vendors", {
     params: query,

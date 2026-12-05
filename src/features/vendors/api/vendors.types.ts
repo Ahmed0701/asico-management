@@ -38,6 +38,8 @@ export type VillaVendorsSummary = {
   villaCount: number
   withSwitchgear: number
   withCable: number
+  fittingsByOwner: number
+  fittingsByCompany: number
   withNone: number
 }
 
@@ -48,6 +50,8 @@ export type VillaVendorsParams = {
   factoryId?: string
   /** The villas with no factory of that type assigned yet. */
   missing?: FactoryType
+  /** The villas whose finishing fittings are by the owner, by the company, or not chosen yet. */
+  fittings?: FinishingFittings | "NONE"
   sort?: string
 }
 

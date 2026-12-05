@@ -269,6 +269,8 @@
     "maintenanceHelp": "Still open · {{solved}} solved",
     "ownerNotes": "Owner notes",
     "ownerNotesHelp": "Open, reminded daily · {{done}} done",
+    "todos": "Open to-dos",
+    "todosHelp": "{{overdue}} overdue · {{done}} done",
     "foremanMissions": "Foreman missions",
     "foremanMissionsHelp": "Open, reminded daily · {{done}} done",
     "title": "Elecico",
@@ -1723,7 +1725,15 @@
     },
     "viewText": "Show the whole to-do",
     "viewTextOf": "Show the to-do {{name}}",
-    "viewTitle": "To-do"
+    "viewTitle": "To-do",
+    "villa": {
+      "title": "To-dos",
+      "add": "Add to-do",
+      "openAll": "Open the To-dos page",
+      "empty": "No open to-dos for this villa.",
+      "openCount": "{{count}} open",
+      "overdueCount": "{{count}} overdue"
+    }
   },
   "mewInspectionPassed": {
     "title": "MEW Inspection Passed",
@@ -2714,6 +2724,10 @@
     "cable": "Cable factory",
     "finishingFittings": "Finishing Fittings",
     "notChosen": "Not chosen",
+    "filterFittings": "Finishing Fittings",
+    "fittingsNone": "Not chosen",
+    "summaryByOwner": "Fittings by owner",
+    "summaryByCompany": "Fittings by company",
     "fittings": {
       "BY_OWNER": "By Owner",
       "BY_COMPANY": "By Company"

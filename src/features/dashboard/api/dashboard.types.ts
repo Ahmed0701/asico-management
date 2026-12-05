@@ -114,6 +114,13 @@ export type DashboardOwnerNotes = {
   done: number
 }
 
+/** To-dos still open, of them past their due date, and the ones checked as done. */
+export type DashboardTodos = {
+  open: number
+  overdue: number
+  done: number
+}
+
 /** Foreman missions still open (reminded every day), and the ones checked as done. */
 export type DashboardForemanMissions = {
   open: number
@@ -150,6 +157,8 @@ export type DashboardSummary = {
   foremanMissions: DashboardForemanMissions | null
   payments: DashboardPayments | null
   store: DashboardStore | null
+  /** Null for a user who may not read to-dos, or is linked to an electrical engineer. */
+  todos: DashboardTodos | null
   generatedAt: string
 }
 
@@ -166,6 +175,7 @@ export function dashboardHasAnySection(summary: DashboardSummary): boolean {
     summary.foremanMissions !== null ||
     summary.payments !== null ||
     summary.store !== null ||
+    summary.todos !== null ||
     summary.byArea !== null ||
     summary.topContractors !== null ||
     summary.openWorks !== null ||

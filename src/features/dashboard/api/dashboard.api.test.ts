@@ -105,6 +105,8 @@ describe("mapDashboardSummary", () => {
       foremanMissions: null,
       payments: null,
       store: null,
+
+      todos: null,
       byArea: null,
       topContractors: null,
       openWorks: null,
@@ -132,6 +134,8 @@ describe("mapDashboardSummary", () => {
       foremanMissions: null,
       payments: null,
       store: null,
+
+      todos: null,
       byArea: null,
       topContractors: null,
       openWorks: null,

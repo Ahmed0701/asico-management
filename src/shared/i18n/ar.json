@@ -269,6 +269,8 @@
     "maintenanceHelp": "ما زالت مفتوحة · {{solved}} محلولة",
     "ownerNotes": "ملاحظات الملاك",
     "ownerNotesHelp": "مفتوحة، بتذكير يومي · {{done}} منتهية",
+    "todos": "المهام المفتوحة",
+    "todosHelp": "{{overdue}} متأخرة · {{done}} منجزة",
     "foremanMissions": "مهام الفورمن",
     "foremanMissionsHelp": "مفتوحة، بتذكير يومي · {{done}} منتهية",
     "title": "Elecico",
@@ -1723,7 +1725,15 @@
     },
     "viewText": "عرض المهمة كاملة",
     "viewTextOf": "عرض المهمة {{name}}",
-    "viewTitle": "المهمة"
+    "viewTitle": "المهمة",
+    "villa": {
+      "title": "المهام",
+      "add": "إضافة مهمة",
+      "openAll": "فتح صفحة المهام",
+      "empty": "لا توجد مهام مفتوحة لهذه الفيلا.",
+      "openCount": "{{count}} مفتوحة",
+      "overdueCount": "{{count}} متأخرة"
+    }
   },
   "mewInspectionPassed": {
     "title": "اجتياز معاينة وزارة الكهرباء",
@@ -2714,6 +2724,10 @@
     "cable": "مصنع الكابلات",
     "finishingFittings": "التشطيبات",
     "notChosen": "غير محدد",
+    "filterFittings": "التشطيبات",
+    "fittingsNone": "غير محدد",
+    "summaryByOwner": "تشطيبات على المالك",
+    "summaryByCompany": "تشطيبات على الشركة",
     "fittings": {
       "BY_OWNER": "على المالك",
       "BY_COMPANY": "على الشركة"

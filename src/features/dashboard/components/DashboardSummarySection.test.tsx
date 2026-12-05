@@ -34,6 +34,8 @@ const empty: DashboardSummary = {
   foremanMissions: null,
   payments: null,
   store: null,
+
+  todos: null,
   generatedAt: "2026-11-21T08:00:00.000Z",
 }
 
@@ -85,11 +87,32 @@ describe("DashboardSummarySection", () => {
     renderSummary({
       ...empty,
       store: { itemCount: 42, lowCount: 3, outCount: 1 },
+      todos: { open: 6, overdue: 2, done: 14 },
     })
 
     const card = screen.getByRole("link", { name: /Store items low on stock/ })
     expect(card.textContent).toMatch(/3/)
     expect(card.textContent).toMatch(/Of 42 items · 1 out of stock/)
     expect(card.getAttribute("href")).toBe("/store?view=low")
+  })
+  it("shows the open to-dos with the overdue ones, and opens the overdue ones when there are some", () => {
+    renderSummary({ ...empty, todos: { open: 6, overdue: 2, done: 14 } })
+
+    const card = screen.getByRole("link", { name: /Open to-dos/ })
+    expect(card.textContent).toMatch(/6/)
+    expect(card.textContent).toMatch(/2 overdue · 14 done/)
+    expect(card.getAttribute("href")).toBe("/todos?overdue=true")
+  })
+
+  it("opens the To-dos page when none is overdue", () => {
+    renderSummary({ ...empty, todos: { open: 3, overdue: 0, done: 1 } })
+    expect(
+      screen.getByRole("link", { name: /Open to-dos/ }).getAttribute("href"),
+    ).toBe("/todos")
+  })
+
+  it("shows no to-dos card without access", () => {
+    renderSummary(empty)
+    expect(screen.queryByRole("link", { name: /Open to-dos/ })).toBeNull()
   })
 })

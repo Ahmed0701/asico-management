@@ -23,6 +23,7 @@ import VillaPaymentHistoryCard from "@/features/monthly-progress/components/Vill
 import VillaSiteImagesCard from "@/features/villa-images/components/VillaSiteImagesCard"
 import VillaImportantNotesCard from "@/features/villa-notes/components/VillaImportantNotesCard"
 import VillaVendorsCard from "@/features/materials/components/VillaVendorsCard"
+import VillaTodosCard from "@/features/todos/components/VillaTodosCard"
 import VillaDetailTabbedPanel from "../components/VillaDetailTabbedPanel"
 import VillaDeleteDialog from "../components/VillaDeleteDialog"
 import VillaFormModal from "../components/VillaFormModal"
@@ -72,6 +73,8 @@ export default function VillaDetailPage() {
   const canSiteImages = can("villa-documents:download")
   // A user linked to an electrical engineer never sees the payments.
   const canPayments = can("payments:read") && !engineerScope
+  // The to-dos are the whole team's: a user linked to an electrical engineer never sees them.
+  const canTodos = can("todos:read") && !engineerScope
   // The same permission the MEW follow-up page uses to add and remove villas.
   const canMewFollowUp = can("villas:inspection")
 
@@ -163,6 +166,13 @@ export default function VillaDetailPage() {
         onToggleMewFollowUp={() => void toggleMewFollowUp()}
       />
       <VillaImportantNotesCard villaId={villa.id} canEdit={canUpdate} />
+      {canTodos && (
+        <VillaTodosCard
+          villaId={villa.id}
+          canCreate={can("todos:create")}
+          canUpdate={can("todos:update")}
+        />
+      )}
       <VillaDetailPhasesCard phases={villa.phases} />
       <SectionHeading>{t("villas.sections.records")}</SectionHeading>
       {canBudget && <VillaBudgetCard villaId={villa.id} canEdit={canUpdate} />}

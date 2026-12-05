@@ -7,6 +7,8 @@ export const NOTIFICATION_KINDS = [
   "OWNER_NOTE_REMINDER",
   "FOREMAN_MISSION_REMINDER",
   "PAYMENT_OVERDUE",
+  "STORE_LOW_STOCK",
+  "TODO_OVERDUE",
 ] as const
 export type NotificationKind = typeof NOTIFICATION_KINDS[number]
 
@@ -16,7 +18,7 @@ export type LocalizedText = {
 }
 
 export type NotificationEntity = {
-  type: "SMALL_WORK" | "OPEN_WORK" | "OWNER_NOTE" | "FOREMAN_MISSION" | "PAYMENT" | "STORE_ITEM"
+  type: "SMALL_WORK" | "OPEN_WORK" | "OWNER_NOTE" | "FOREMAN_MISSION" | "PAYMENT" | "STORE_ITEM" | "TODO"
   id: string
   villaId: string
 }

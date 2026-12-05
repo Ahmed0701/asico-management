@@ -9,6 +9,7 @@ import type {
   DashboardForemanMissions,
   DashboardPayments,
   DashboardStore,
+  DashboardTodos,
   DashboardOpenWorks,
   DashboardProgress,
   DashboardSiteReports,
@@ -31,6 +32,7 @@ export type DashboardSummaryApi = {
   foremanMissions?: DashboardForemanMissions | null
   payments?: DashboardPayments | null
   store?: DashboardStore | null
+  todos?: DashboardTodos | null
   byArea?: DashboardAreaRow[] | null
   topContractors?: DashboardContractorRow[] | null
   openWorks?: DashboardOpenWorks | null
@@ -141,6 +143,7 @@ export function mapDashboardSummary(
     foremanMissions: raw.foremanMissions ?? null,
     payments: raw.payments ?? null,
     store: raw.store ?? null,
+    todos: raw.todos ?? null,
     generatedAt: raw.generatedAt ?? new Date(0).toISOString(),
   }
 }

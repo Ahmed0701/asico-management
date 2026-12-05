@@ -80,6 +80,17 @@ export function useTodosListQuery(params: TodosListParams) {
   })
 }
 
+/** One villa's open to-dos (up to 100), without reading the page URL; nothing is fetched until a villa is given. */
+export function useVillaTodosQuery(villaId: string | undefined) {
+  const params: TodosListParams = { page: 1, limit: 100, villaId, done: false }
+  return useQuery({
+    queryKey: todosKeys.list(params),
+    queryFn: ({ signal }) => api.listTodos(params, signal),
+    enabled: !!villaId,
+    retry: 1,
+  })
+}
+
 type CreateArgs = {
   input: TodoInput
   write: WriteRequest

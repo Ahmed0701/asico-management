@@ -48,9 +48,9 @@ const FIELDS: Array<keyof TodoInput> = [
   "priority",
 ]
 
-function valuesOf(item?: Todo): TodoFormValues {
+function valuesOf(item?: Todo, defaultVillaId?: string): TodoFormValues {
   return {
-    villaId: item?.villa?.id ?? "",
+    villaId: item?.villa?.id ?? defaultVillaId ?? "",
     text: item?.text ?? "",
     dueDate: item?.dueDate ?? "",
     priority: item?.priority ?? "MEDIUM",
@@ -70,21 +70,36 @@ function inputOf(values: TodoFormValues): TodoInput {
 type Props = {
   open: boolean
   item?: Todo
+  /** A new to-do starts with this villa picked (the villa page). */
+  defaultVillaId?: string
   onClose: () => void
 }
 
 /** Adds a to-do, or edits `item` when it is given. */
-export default function TodoFormModal({ open, item, onClose }: Props) {
+export default function TodoFormModal({
+  open,
+  item,
+  defaultVillaId,
+  onClose,
+}: Props) {
   if (!open) return null
-  return <Inner key={item?.id ?? "new"} item={item} onClose={onClose} />
+  return (
+    <Inner
+      key={item?.id ?? "new"}
+      item={item}
+      defaultVillaId={defaultVillaId}
+      onClose={onClose}
+    />
+  )
 }
 
 type InnerProps = {
   item?: Todo
+  defaultVillaId?: string
   onClose: () => void
 }
 
-function Inner({ item, onClose }: InnerProps) {
+function Inner({ item, defaultVillaId, onClose }: InnerProps) {
   const { t } = useTranslation()
   const villas = useVillaOptionsQuery()
   const create = useCreateTodoMutation()
@@ -95,7 +110,7 @@ function Inner({ item, onClose }: InnerProps) {
 
   const form = useForm<TodoFormValues>({
     resolver: zodResolver(todoFormSchema),
-    defaultValues: valuesOf(item),
+    defaultValues: valuesOf(item, defaultVillaId),
   })
 
   useEffect(() => {

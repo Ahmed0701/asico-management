@@ -239,6 +239,23 @@ export default function DashboardSummarySection({
             })}
           />
         )}
+        {data.todos && (
+          <DashboardLinkCard
+            to={
+              data.todos.overdue > 0
+                ? dashboardLinks.todosOverdue()
+                : dashboardLinks.todos()
+            }
+            label={t("dashboard.todos")}
+            tone={data.todos.overdue > 0 ? "red" : "teal"}
+            icon="check"
+            value={formatDashboardCount(data.todos.open)}
+            help={t("dashboard.todosHelp", {
+              overdue: formatDashboardCount(data.todos.overdue),
+              done: formatDashboardCount(data.todos.done),
+            })}
+          />
+        )}
         {data.ownerNotes && (
           <DashboardLinkCard
             to={dashboardLinks.ownerNotes()}

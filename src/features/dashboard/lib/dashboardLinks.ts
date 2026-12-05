@@ -13,6 +13,9 @@ export const dashboardLinks = {
   mewInspection: () => "/villas/mew-inspection",
   maintenance: () => "/maintenance",
   ownerNotes: () => "/owner-notes",
+  // The open to-dos, or only the ones past their due date.
+  todos: () => "/todos",
+  todosOverdue: () => "/todos?overdue=true",
   // The store, showing the items low in some store.
   storeLow: () => "/store?view=low",
   foremanMissions: () => "/foreman-missions",
