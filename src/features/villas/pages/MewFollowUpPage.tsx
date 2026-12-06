@@ -15,7 +15,7 @@ import {
   useSetVillaMewStatesMutation,
   useVillaMewFollowUpMutation,
   useVillaMewInspectionMutation,
-  useVillaOptionsQuery,
+  useMewFreeVillaOptionsQuery,
   type MewStatesInput,
   type VillaListItem,
 } from "../api"
@@ -79,7 +79,8 @@ export default function MewFollowUpPage() {
   }
 
   // Adding a villa to the list, and taking one off it.
-  const { data: villaOptions } = useVillaOptionsQuery()
+  // Only the villas not already on follow up, in inspection or passed.
+  const { data: villaOptions } = useMewFreeVillaOptionsQuery()
   const followUp = useVillaMewFollowUpMutation()
   const [villaToAdd, setVillaToAdd] = useState("")
 

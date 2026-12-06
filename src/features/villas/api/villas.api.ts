@@ -90,6 +90,15 @@ export async function listVillaOptions(): Promise<VillaOption[]> {
   return unwrap(api.get<ApiSuccess<VillaOption[]>>("/villas/options"))
 }
 
+/** The villas not on MEW follow up, not in MEW inspection and not passed: the ones that can be added to MEW follow up. */
+export async function listMewFreeVillaOptions(): Promise<VillaOption[]> {
+  return unwrap(
+    api.get<ApiSuccess<VillaOption[]>>("/villas/options", {
+      params: { mewFree: "true" },
+    }),
+  )
+}
+
 export async function listVillaFilters(): Promise<VillaFiltersDto> {
   return unwrap(api.get<ApiSuccess<VillaFiltersDto>>("/villas/filters"))
 }

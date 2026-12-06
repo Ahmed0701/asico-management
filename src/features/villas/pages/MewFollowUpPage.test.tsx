@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render, screen, within } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import { I18nextProvider } from "react-i18next"
 import { MemoryRouter } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -169,6 +169,20 @@ describe("MEW follow up", () => {
       mewFollowUp: "true",
       mewInspectionPassed: "false",
     })
+  })
+
+  it("offers to add only the villas not on follow up, in inspection or passed", async () => {
+    renderPage()
+    await screen.findByRole("link", { name: "V-1" })
+    await waitFor(() =>
+      expect(
+        http.get.mock.calls.find(([url]) => url === "/villas/options"),
+      ).toBeDefined(),
+    )
+    const optionsCall = http.get.mock.calls.find(
+      ([url]) => url === "/villas/options",
+    )!
+    expect(optionsCall[1]).toEqual({ params: { mewFree: "true" } })
   })
 
   it("only reads the list without villas:inspection", async () => {

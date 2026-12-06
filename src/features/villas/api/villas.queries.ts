@@ -36,6 +36,7 @@ export const villasKeys = {
     [...villasKeys.all, "list", params] as const,
   detail: (id: string) => [...villasKeys.all, "detail", id] as const,
   options: () => [...villasKeys.all, "options"] as const,
+  mewFreeOptions: () => [...villasKeys.all, "options", "mewFree"] as const,
   filters: () => [...villasKeys.all, "filters"] as const,
   areaOptions: () => [...villasKeys.all, "areaOptions"] as const,
 }
@@ -232,6 +233,19 @@ export function useAreaOptionsQuery() {
   })
 }
 
+/** The picker of the MEW Follow up page: only the villas not on follow up, not in inspection and not passed. */
+export function useMewFreeVillaOptionsQuery() {
+  const qc = useQueryClient()
+  return useQuery({
+    queryKey: villasKeys.mewFreeOptions(),
+    queryFn: () => api.listMewFreeVillaOptions(),
+    retry: (count, err) => {
+      onVillasForbidden(qc, toApiError(err))
+      return count < 1
+    },
+  })
+}
+
 export function useVillaOptionsQuery() {
   const qc = useQueryClient()
   return useQuery({
@@ -333,6 +347,7 @@ export function useVillaMewFollowUpMutation() {
     onSuccess: (item) => {
       patchVillaDetailFromListItem(qc, item)
       invalidateVillaListsAndDashboard(qc)
+      void qc.invalidateQueries({ queryKey: villasKeys.mewFreeOptions() })
     },
   })
 }
@@ -410,6 +425,7 @@ export function useVillaMewInspectionMutation() {
     onSuccess: (item) => {
       patchVillaDetailFromListItem(qc, item)
       invalidateVillaListsAndDashboard(qc)
+      void qc.invalidateQueries({ queryKey: villasKeys.mewFreeOptions() })
     },
   })
 }
@@ -430,6 +446,7 @@ export function useSetVillaMewStatesMutation() {
     onSuccess: (item) => {
       patchVillaDetailFromListItem(qc, item)
       invalidateVillaListsAndDashboard(qc)
+      void qc.invalidateQueries({ queryKey: villasKeys.mewFreeOptions() })
     },
   })
 }
@@ -481,6 +498,7 @@ export function useVillaMewInspectionPassedMutation() {
     onSuccess: (item) => {
       patchVillaDetailFromListItem(qc, item)
       invalidateVillaListsAndDashboard(qc)
+      void qc.invalidateQueries({ queryKey: villasKeys.mewFreeOptions() })
     },
   })
 }
