@@ -49,6 +49,7 @@ const villa = (
   mewElecState: "APPROVED",
   mewInspectionDate: null,
   electricityConnectionDate: null,
+  workStop: null,
   version: 1,
   createdAt: daysAgo(200),
   updatedAt: daysAgo(1),

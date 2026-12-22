@@ -7,23 +7,11 @@ import { CardSkeleton } from "@/shared/ui/loading-skeletons"
 import PageHeader, { Card } from "@/shared/ui/PageHeader"
 import { useDonePaymentsQuery } from "../api"
 import DonePaymentsGroup from "../components/DonePaymentsGroup"
-
-// "2026-12" as "December 2026", in the page's language (with Latin digits).
-function monthName(month: string, language: string): string {
-  const [year, number] = month.split("-").map(Number)
-  return new Intl.DateTimeFormat(
-    language === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-    {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    },
-  ).format(new Date(Date.UTC(year!, number! - 1, 1)))
-}
+import { monthName } from "../lib/monthName"
 
 /**
- * Done Payments: the payments made to the contractors, month by month (the latest first), each month grouped by
- * contractor and then by villa number, with each contractor's total and the month's. The month is kept in the address.
+ * Done Payments: the payments made to the contractors, month by month (the latest first; a payment counts in the month
+ * whose work it paid for), each month grouped by contractor and then by villa number, with each contractor's total and the month's. The month is kept in the address.
  */
 export default function DonePaymentsPage() {
   const { t, i18n } = useTranslation()

@@ -32,6 +32,7 @@ import {
 import { contractorSummaryLinks } from "../lib/contractorSummaryLinks"
 import { formatDashboardCount } from "@/features/dashboard/lib/formatDashboardNumber"
 import DashboardLinkCard from "@/features/dashboard/components/DashboardLinkCard"
+import { contractorFirstName } from "../lib/contractorName"
 
 function DateCell({
   iso,
@@ -185,7 +186,7 @@ export default function ContractorSummaryPage() {
           </div>
         ) : null}
       </div>
-      <PageHeader title={summary.contractor.name} />
+      <PageHeader title={contractorFirstName(summary.contractor.name)} />
       <p className="-mt-4 mb-2 text-sm text-muted-foreground">
         <PhoneDisplay phone={summary.contractor.phone} />
       </p>

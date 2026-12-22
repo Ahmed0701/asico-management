@@ -19,6 +19,7 @@ import ListToolbar, {
 import { Checkbox } from "@/shared/ui/checkbox"
 import { ConfirmModal } from "@/shared/ui/Modal"
 import PageHeader from "@/shared/ui/PageHeader"
+import Tabs from "@/shared/ui/Tabs"
 import ListPageHeaderActions from "@/shared/list/ListPageHeaderActions"
 import { downloadExport } from "@/shared/export/downloadExport"
 import {
@@ -34,6 +35,8 @@ import {
   type MonthlyProgressSortField,
 } from "../api"
 import ContractorDuesCard from "../components/ContractorDuesCard"
+import OwedByMonthView from "../components/OwedByMonthView"
+import { monthName } from "../lib/monthName"
 import PaymentApplicationMenu from "../components/PaymentApplicationMenu"
 import MonthlyProgressTable from "../components/MonthlyProgressTable"
 
@@ -54,6 +57,8 @@ export default function MonthlyProgressPage() {
   const [toolbarParams, setToolbarParams] = useSearchParams()
   const { params, setParam, setPage, setLimit } = useMonthlyProgressParams()
   const { data, isLoading, isError, error } = useMonthlyProgressQuery(params)
+  // One row per villa, or what is owed arranged by the month the work was finished in (kept in the address).
+  const view = toolbarParams.get("view") === "months" ? "months" : "villas"
   // The villas of the current filters and sort, with the totals: Excel or PDF, every column or the ones chosen.
   const onExport = useCallback(
     async (format: "xlsx" | "pdf", signal: AbortSignal) => {
@@ -227,6 +232,7 @@ export default function MonthlyProgressPage() {
           label={t("monthlyProgress.contractor")}
           value={params.contractorId ?? ""}
           onChange={(v) => setParam("contractorId", v || undefined)}
+          fullNames
         />
         <label className="flex h-9 items-center gap-2 text-sm">
           <Checkbox
@@ -261,25 +267,45 @@ export default function MonthlyProgressPage() {
         </p>
       )}
 
-      <MonthlyProgressTable
-        rows={rows}
-        loading={isLoading}
-        sortOf={sortOf}
-        onSort={onSort}
-        canPay={canPay}
-        canUndo={canUndo}
-        busyId={busyId}
-        onPay={setPaying}
-        onUndo={setUndoing}
+      <Tabs
+        tabs={[
+          { id: "villas", label: t("monthlyProgress.view.villas") },
+          { id: "months", label: t("monthlyProgress.view.months") },
+        ]}
+        value={view}
+        onChange={(next) =>
+          setParam("view", next === "months" ? "months" : undefined)
+        }
       />
 
-      {meta && (
-        <VillasListFooter
-          meta={meta}
-          onPageChange={setPage}
-          onPageSizeChange={setLimit}
-          onGoLastPage={() => setPage(meta.totalPages)}
+      {view === "months" ? (
+        <OwedByMonthView
+          filters={{ search: params.search, contractorId: params.contractorId }}
+          canPay={canPay}
         />
+      ) : (
+        <>
+          <MonthlyProgressTable
+            rows={rows}
+            loading={isLoading}
+            sortOf={sortOf}
+            onSort={onSort}
+            canPay={canPay}
+            canUndo={canUndo}
+            busyId={busyId}
+            onPay={setPaying}
+            onUndo={setUndoing}
+          />
+
+          {meta && (
+            <VillasListFooter
+              meta={meta}
+              onPageChange={setPage}
+              onPageSizeChange={setLimit}
+              onGoLastPage={() => setPage(meta.totalPages)}
+            />
+          )}
+        </>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
         {t("monthlyProgress.howItWorks")}
@@ -296,13 +322,16 @@ export default function MonthlyProgressPage() {
         message={
           paying
             ? t("monthlyProgress.payBody", {
-                amount: kwd(paying.dueMinor),
+                amount: kwd(paying.months[0]?.dueMinor ?? paying.dueMinor),
                 contractor:
                   paying.contractor?.name ??
                   t("monthlyProgress.duesNoContractor"),
                 name: paying.villa.villaNumber,
-                from: paying.paidProgress,
-                to: paying.currentProgress,
+                month: paying.months[0]
+                  ? monthName(paying.months[0].month, i18n.language)
+                  : "",
+                from: paying.months[0]?.fromRatio ?? paying.paidProgress,
+                to: paying.months[0]?.toRatio ?? paying.currentProgress,
               })
             : ""
         }

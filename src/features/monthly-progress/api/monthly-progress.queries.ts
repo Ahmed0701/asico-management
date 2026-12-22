@@ -12,6 +12,7 @@ import {
   getVillaPaymentHistory,
   listMonthlyProgress,
   getDonePayments,
+  getOwedByMonth,
   payContractorMonth,
   payVilla,
   undoPayment,
@@ -19,6 +20,7 @@ import {
 import type {
   ManualPaymentInput,
   MonthlyProgressParams,
+  OwedByMonthFilters,
 } from "./monthly-progress.types"
 
 /** A payment made before the system, for one villa. */
@@ -33,6 +35,8 @@ export const monthlyProgressKeys = {
     [...monthlyProgressKeys.all, "list", params] as const,
   villa: (villaId: string) =>
     [...monthlyProgressKeys.all, "villa", villaId] as const,
+  byMonth: (filters: OwedByMonthFilters) =>
+    [...monthlyProgressKeys.all, "by-month", filters] as const,
   done: (month: string | undefined) =>
     [...monthlyProgressKeys.all, "done", month ?? "latest"] as const,
 }
@@ -72,6 +76,16 @@ export function useMonthlyProgressQuery(
     queryKey: monthlyProgressKeys.list(params),
     queryFn: ({ signal }) => listMonthlyProgress(params, signal),
     enabled,
+    placeholderData: keepPreviousData,
+    retry: 1,
+  })
+}
+
+/** What is owed grouped by work month, for the list's search and contractor. */
+export function useOwedByMonthQuery(filters: OwedByMonthFilters) {
+  return useQuery({
+    queryKey: monthlyProgressKeys.byMonth(filters),
+    queryFn: ({ signal }) => getOwedByMonth(filters, signal),
     placeholderData: keepPreviousData,
     retry: 1,
   })

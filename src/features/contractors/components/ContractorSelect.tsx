@@ -5,11 +5,24 @@ import { toApiError } from "@/shared/api/errors"
 import { Label } from "@/shared/ui/label"
 import { SearchSelect } from "@/shared/ui/search-select"
 import { OPTIONS_CAP, useContractorOptions } from "../api"
+import { contractorFirstName } from "../lib/contractorName"
 
 // Two contractors with the same name are told apart by the start of their id.
 function optionLabel(name: string, id: string, duplicateName: boolean): string {
   if (!duplicateName) return name
   return `${name} (${id.slice(0, 6)}…)`
+}
+
+// What a choice shows: the first name, or the whole name when another contractor has the same first name (and in the
+// payments, which always show the whole name).
+function shownName(
+  name: string,
+  fullNames: boolean,
+  firstNameCounts: Map<string, number>,
+): string {
+  if (fullNames) return name
+  const first = contractorFirstName(name)
+  return (firstNameCounts.get(first) ?? 0) > 1 ? name : first
 }
 
 /**
@@ -22,12 +35,15 @@ export default function ContractorSelect({
   label,
   disabled,
   className,
+  fullNames = false,
+  // The payments show the contractors' whole names; every other page their first names.
 }: {
   value: string
   onChange: (id: string) => void
   label: string
   disabled?: boolean
   className?: string
+  fullNames?: boolean
 }) {
   const { t } = useTranslation()
   const id = useId()
@@ -37,12 +53,21 @@ export default function ContractorSelect({
 
   const choices = useMemo(() => {
     const counts = new Map<string, number>()
-    for (const o of options) counts.set(o.name, (counts.get(o.name) ?? 0) + 1)
+    const firstNameCounts = new Map<string, number>()
+    for (const o of options) {
+      counts.set(o.name, (counts.get(o.name) ?? 0) + 1)
+      const first = contractorFirstName(o.name)
+      firstNameCounts.set(first, (firstNameCounts.get(first) ?? 0) + 1)
+    }
     return options.map((o) => ({
       value: o.id,
-      label: optionLabel(o.name, o.id, (counts.get(o.name) ?? 0) > 1),
+      label: optionLabel(
+        shownName(o.name, fullNames, firstNameCounts),
+        o.id,
+        (counts.get(o.name) ?? 0) > 1,
+      ),
     }))
-  }, [options])
+  }, [options, fullNames])
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>

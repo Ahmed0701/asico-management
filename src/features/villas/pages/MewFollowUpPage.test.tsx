@@ -36,6 +36,7 @@ const villa = (over: Partial<VillaListItem>): VillaListItem => ({
   mewElecState: "APPROVED",
   mewInspectionDate: null,
   electricityConnectionDate: null,
+  workStop: null,
   version: 1,
   createdAt: daysAgo(30),
   updatedAt: daysAgo(1),
@@ -55,7 +56,7 @@ const rows = [
     villaNumber: "V-3",
     mewAcState: "APPROVED",
     mewInspection: { at: daysAgo(1), by: null },
-    mewInspectionDate: "2026-12-01",
+    mewInspectionDate: "2025-03-01",
   }),
 ]
 
@@ -88,7 +89,16 @@ function renderPage() {
         },
       }
     }
-    if (url === "/villas/options") return { data: { data: [] } }
+    if (url === "/villas/options") {
+      return {
+        data: {
+          data: [
+            { id: "f1", villaNumber: "F-1" },
+            { id: "f2", villaNumber: "F-2" },
+          ],
+        },
+      }
+    }
     return {
       data: { data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0 } },
     }
@@ -125,6 +135,7 @@ describe("MEW follow up", () => {
     const tile = (label: string) =>
       within(summary).getByText(label).previousSibling?.textContent
     expect(tile("Villas on the list")).toBe("3")
+    await waitFor(() => expect(tile("Villas not added")).toBe("2"))
     expect(tile("Waiting for approval")).toBe("1")
     expect(tile("Ready for inspection")).toBe("1")
     expect(tile("On MEW inspection")).toBe("1")
@@ -190,7 +201,7 @@ describe("MEW follow up", () => {
     renderPage()
     const v3 = (await screen.findByRole("link", { name: "V-3" })).closest("tr")!
     expect(within(v3).queryByRole("button")).toBeNull()
-    expect(within(v3).getByText(/Dec 2026/)).toBeTruthy()
+    expect(within(v3).getByText(/Mar 2025/)).toBeTruthy()
     expect(
       screen.queryByRole("button", { name: /Add to MEW follow up/ }),
     ).toBeNull()

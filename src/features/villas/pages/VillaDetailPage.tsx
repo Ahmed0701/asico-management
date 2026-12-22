@@ -6,12 +6,14 @@ import { useTranslation } from "react-i18next"
 import { usePermissions } from "@/features/auth/api"
 import { toApiError } from "@/shared/api/errors"
 import { toast } from "@/shared/lib/toast"
+import { ConfirmModal } from "@/shared/ui/Modal"
 import { Card } from "@/shared/ui/PageHeader"
 import { VillaDetailSkeleton } from "@/shared/ui/loading-skeletons"
 import {
   useDeleteVillaMutation,
   useVillaMewFollowUpMutation,
   useVillaQuery,
+  useVillaWorkStopMutation,
 } from "../api"
 import VillaDetailHeroCard from "../components/VillaDetailHeroCard"
 import VillaDetailPhasesCard from "../components/VillaDetailPhasesCard"
@@ -27,6 +29,8 @@ import VillaTodosCard from "@/features/todos/components/VillaTodosCard"
 import VillaDetailTabbedPanel from "../components/VillaDetailTabbedPanel"
 import VillaDeleteDialog from "../components/VillaDeleteDialog"
 import VillaFormModal from "../components/VillaFormModal"
+import VillaWorkStopBanner from "../components/VillaWorkStopBanner"
+import VillaWorkStopDialog from "../components/VillaWorkStopDialog"
 
 // A small title between the groups of the villa page, with a line that fades out.
 function SectionHeading({ children }: { children: ReactNode }) {
@@ -50,9 +54,12 @@ export default function VillaDetailPage() {
   const { id } = useParams<{ id: string }>()
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [stopOpen, setStopOpen] = useState(false)
+  const [resumeOpen, setResumeOpen] = useState(false)
   const { data: villa, isLoading, isError, error, refetch } = useVillaQuery(id)
   const remove = useDeleteVillaMutation()
   const mewFollowUp = useVillaMewFollowUpMutation()
+  const workStop = useVillaWorkStopMutation()
 
   // The browser tab names the villa open ("Elecico | V-12"), and goes back to the app title on leaving.
   const villaNumber = villa?.villaNumber
@@ -77,6 +84,8 @@ export default function VillaDetailPage() {
   const canTodos = can("todos:read") && !engineerScope
   // The same permission the MEW follow-up page uses to add and remove villas.
   const canMewFollowUp = can("villas:inspection")
+  // Stopping the villa's work (the owner has not paid, say) and starting it again.
+  const canStopWork = can("villas:stop")
 
   if (isLoading && !villa) {
     return <VillaDetailSkeleton />
@@ -142,6 +151,34 @@ export default function VillaDetailPage() {
     }
   }
 
+  // Stops the villa's work with the reason given, or (reason null) starts it again.
+  const changeWorkStop = async (reason: string | null) => {
+    try {
+      await workStop.mutateAsync({
+        id: villa.id,
+        reason,
+        write: { ifMatch: villa.version },
+      })
+      toast.success(
+        t(
+          reason === null
+            ? "villas.workStop.resumed"
+            : "villas.workStop.stopped",
+          {
+            name: villa.villaNumber,
+          },
+        ),
+      )
+      setStopOpen(false)
+      setResumeOpen(false)
+    } catch (err) {
+      toast.error(toApiError(err).message)
+      setStopOpen(false)
+      setResumeOpen(false)
+      void refetch()
+    }
+  }
+
   return (
     <>
       <Link
@@ -155,6 +192,14 @@ export default function VillaDetailPage() {
         />
         {t("villas.backToList")}
       </Link>
+      {villa.workStop && (
+        <VillaWorkStopBanner
+          workStop={villa.workStop}
+          canStop={canStopWork}
+          pending={workStop.isPending}
+          onResume={() => setResumeOpen(true)}
+        />
+      )}
       <VillaDetailHeroCard
         villa={villa}
         canUpdate={canUpdate}
@@ -164,6 +209,9 @@ export default function VillaDetailPage() {
         canMewFollowUp={canMewFollowUp}
         mewFollowUpPending={mewFollowUp.isPending}
         onToggleMewFollowUp={() => void toggleMewFollowUp()}
+        canStopWork={canStopWork}
+        workStopPending={workStop.isPending}
+        onStopWork={() => setStopOpen(true)}
       />
       <VillaImportantNotesCard villaId={villa.id} canEdit={canUpdate} />
       {canTodos && (
@@ -209,6 +257,24 @@ export default function VillaDetailPage() {
           setEditOpen(false)
           navigate("/villas")
         }}
+      />
+      <VillaWorkStopDialog
+        open={stopOpen}
+        villaNumber={villa.villaNumber}
+        pending={workStop.isPending}
+        onClose={() => setStopOpen(false)}
+        onConfirm={(reason) => changeWorkStop(reason)}
+      />
+      <ConfirmModal
+        open={resumeOpen}
+        onClose={() => setResumeOpen(false)}
+        onConfirm={() => changeWorkStop(null)}
+        closeOnConfirm={false}
+        confirmPending={workStop.isPending}
+        confirmVariant="primary"
+        confirmLabel={t("villas.workStop.resume")}
+        title={t("villas.workStop.resumeTitle", { name: villa.villaNumber })}
+        message={t("villas.workStop.resumeBody")}
       />
       <VillaDeleteDialog
         villa={deleteOpen ? villa : null}

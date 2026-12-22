@@ -17,6 +17,7 @@ import { TableBodySkeleton } from "@/shared/ui/loading-skeletons"
 import { formatCalendarDateUtc } from "@/shared/lib/formatCalendarDateUtc"
 import type { OpenWork, OpenWorkSortField } from "../api"
 import OpenWorkStatusBadge from "./OpenWorkStatusBadge"
+import { contractorFirstName } from "@/features/contractors/lib/contractorName"
 
 function formatWorkDate(iso: string | null): string {
   if (!iso) return "-"
@@ -187,7 +188,11 @@ export default function OpenWorksTable({
                   <ProgressCell value={row.progress} />
                 </TableCell>
                 <TableCell className="px-4 py-3" dir="auto">
-                  <PersonCell name={row.contractor?.name} />
+                  <PersonCell
+                    name={
+                      row.contractor && contractorFirstName(row.contractor.name)
+                    }
+                  />
                 </TableCell>
                 <TableCell className="px-4 py-3 tabular-nums">
                   {formatWorkDate(row.startDate)}

@@ -54,6 +54,7 @@ describe("the contractor's Civil ID", () => {
   const check = (civilId: string) =>
     contractorFormSchema.safeParse({
       name: "Nile",
+      fullName: "",
       phone: "0100 123 4567",
       email: "",
       civilId,
@@ -65,5 +66,23 @@ describe("the contractor's Civil ID", () => {
     expect(check("28807090592")).toBe(false)
     expect(check("2880709059271")).toBe(false)
     expect(check("28807090592a")).toBe(false)
+  })
+})
+
+describe("the contractor's full name", () => {
+  const check = (fullName: string) =>
+    contractorFormSchema.safeParse({
+      name: "Nile",
+      fullName,
+      phone: "0100 123 4567",
+      email: "",
+      civilId: "",
+    }).success
+
+  it("is optional and at most 200 characters", () => {
+    expect(check("")).toBe(true)
+    expect(check("Nile Builders General Contracting Co.")).toBe(true)
+    expect(check("a".repeat(200))).toBe(true)
+    expect(check("a".repeat(201))).toBe(false)
   })
 })

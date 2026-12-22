@@ -18,6 +18,7 @@ import {
 } from "@/shared/ui/table"
 import type { VillaListItem } from "../api"
 import { daysUntil } from "../lib/villaDetailDisplay"
+import { contractorFirstName } from "@/features/contractors/lib/contractorName"
 
 // A calendar day (YYYY-MM-DD) as "12 Mar 2027", read as that day wherever the computer is.
 function formatDate(iso: string | null): string {
@@ -145,20 +146,27 @@ export default function VillasTable({
               <TableRow
                 key={row.id}
                 tone={
-                  row.progress >= 100
-                    ? "success"
-                    : row.targetDate && daysUntil(row.targetDate) < 0
-                      ? "danger"
-                      : undefined
+                  row.workStop
+                    ? "danger"
+                    : row.progress >= 100
+                      ? "success"
+                      : row.targetDate && daysUntil(row.targetDate) < 0
+                        ? "danger"
+                        : undefined
                 }
               >
                 <TableCell className="px-4 py-3">
-                  <VillaCell
-                    villaNumber={row.villaNumber}
-                    id={canLinkDetail ? row.id : undefined}
-                    sub={row.ownerName ?? t("villas.noOwner")}
-                    done={row.progress >= 100}
-                  />
+                  <div className="flex min-w-0 items-center gap-2">
+                    <VillaCell
+                      villaNumber={row.villaNumber}
+                      id={canLinkDetail ? row.id : undefined}
+                      sub={row.ownerName ?? t("villas.noOwner")}
+                      done={row.progress >= 100}
+                    />
+                    {row.workStop && (
+                      <Badge tone="danger">{t("villas.workStop.badge")}</Badge>
+                    )}
+                  </div>
                 </TableCell>
                 <TableCell className="px-4 py-3 text-sm">
                   {row.villaType ? (
@@ -189,7 +197,11 @@ export default function VillasTable({
                   <PersonCell name={row.civilEngineer.name} />
                 </TableCell>
                 <TableCell className="px-4 py-3 text-sm">
-                  <PersonCell name={row.contractor?.name} />
+                  <PersonCell
+                    name={
+                      row.contractor && contractorFirstName(row.contractor.name)
+                    }
+                  />
                 </TableCell>
                 <TableCell className="px-4 py-3">
                   <ProgressCell value={row.progress} />

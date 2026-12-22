@@ -44,7 +44,7 @@ export default function Modal({
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6">
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-[2px] animate-[fade-in_.15s]"
+        className="absolute inset-0 bg-black/45 backdrop-blur-sm animate-[fade-in_.15s]"
         onClick={onClose}
       />
       <div
@@ -52,11 +52,15 @@ export default function Modal({
         aria-modal="true"
         aria-label={title}
         className={cn(
-          "relative flex max-h-[92vh] w-full flex-col rounded-t-xl border border-border bg-card text-card-foreground shadow-2xl animate-[pop-in_.2s_ease-out] sm:rounded-xl",
+          "relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-border bg-card text-card-foreground shadow-2xl animate-[pop-in_.2s_ease-out] sm:rounded-2xl",
           sizes[size],
         )}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-accent via-accent/40 to-transparent rtl:bg-gradient-to-l"
+        />
+        <header className="flex items-start justify-between gap-4 border-b border-border bg-[linear-gradient(180deg,color-mix(in_oklab,var(--accent)_4%,var(--card)),var(--card))] px-6 py-4">
           <div>
             <h2 className="text-base font-semibold">{title}</h2>
             {description && (

@@ -20,7 +20,8 @@ type Props = {
 }
 
 /**
- * What each contractor is owed now (its villas' progress since their last payments times their Work Order Values), the most first,
+ * What each contractor is owed (its villas' progress since their last payments, month by month, times their Work Order
+ * Values), the most first,
  * and the total. A click shows only that contractor's villas.
  */
 export default function ContractorDuesCard({

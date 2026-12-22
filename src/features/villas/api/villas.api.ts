@@ -173,6 +173,37 @@ export async function updateVillaPhaseProgress(
 
 export type { VillaListItem, VillaDetail }
 
+/** Stops the work on the villa, with why: no work or payment can be added to it until it is started again. */
+export async function stopVillaWork(
+  id: string,
+  reason: string,
+  write: WriteRequest,
+): Promise<VillaListItem> {
+  return executeWrite(write, () =>
+    unwrap(
+      api.post<ApiSuccess<VillaListItem>>(
+        `/villas/${id}/work-stop`,
+        { reason },
+        { headers: buildWriteHeaders(write) },
+      ),
+    ),
+  )
+}
+
+/** Starts the work on the villa again. */
+export async function resumeVillaWork(
+  id: string,
+  write: WriteRequest,
+): Promise<VillaListItem> {
+  return executeWrite(write, () =>
+    unwrap(
+      api.delete<ApiSuccess<VillaListItem>>(`/villas/${id}/work-stop`, {
+        headers: buildWriteHeaders(write),
+      }),
+    ),
+  )
+}
+
 export async function markVillaMewFollowUp(
   id: string,
   write: WriteRequest,

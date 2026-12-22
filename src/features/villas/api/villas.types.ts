@@ -74,9 +74,18 @@ export type VillaListItem = {
   mewInspectionDate: string | null
   /** The day MEW connected the villa's electricity, YYYY-MM-DD; null until it is set. */
   electricityConnectionDate: string | null
+  /** Set while the villa's work is stopped: no work or payment can be added to it. null: working. */
+  workStop: VillaWorkStop | null
   version: number
   createdAt: string
   updatedAt: string
+}
+
+/** The villa's work is stopped: since when, by whom (null: the user is gone) and why. */
+export type VillaWorkStop = {
+  at: string
+  by: VillaParty | null
+  reason: string
 }
 
 export type VillaDetail = Omit<VillaListItem, "civilEngineer" | "electricalEngineer" | "contractor"> & {

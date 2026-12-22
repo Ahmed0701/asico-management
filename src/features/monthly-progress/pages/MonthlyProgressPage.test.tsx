@@ -25,8 +25,10 @@ const lastPayment: ProgressPayment = {
   paidBy: null,
   manual: false,
   note: null,
+  workMonth: "2026-10",
 }
-// V-2: 80% now, paid up to 20%, so 60% of 10,000 KWD is owed. V-3: 20% now, never paid, no Work Order Value.
+// V-2: 80% now, paid up to 20%, so 60% of 10,000 KWD is owed: 30% finished in November, 30% in December. V-3: 20% now,
+// never paid, no Work Order Value.
 const rows: MonthlyProgressItem[] = [
   {
     villa: { id: "v2", villaNumber: "V-2", location: "Sabah . B1" },
@@ -38,6 +40,11 @@ const rows: MonthlyProgressItem[] = [
     unpaidProgress: 60,
     workOrderMinor: 10_000_000,
     dueMinor: 6_000_000,
+    months: [
+      { month: "2026-11", fromRatio: 20, toRatio: 50, dueMinor: 3_000_000 },
+      { month: "2026-12", fromRatio: 50, toRatio: 80, dueMinor: 3_000_000 },
+    ],
+    workStopped: false,
   },
   {
     villa: { id: "v3", villaNumber: "V-3", location: "Sabah . B2" },
@@ -49,6 +56,8 @@ const rows: MonthlyProgressItem[] = [
     unpaidProgress: 20,
     workOrderMinor: null,
     dueMinor: 0,
+    months: [{ month: "2026-12", fromRatio: 0, toRatio: 20, dueMinor: 0 }],
+    workStopped: false,
   },
 ]
 
@@ -72,8 +81,59 @@ vi.mock("@/features/auth/api", async (importActual) => ({
   }),
 }))
 
+// The by-month view: V-2's November (payable now) and December (after it), V-3's December without a Work Order Value.
+const byMonth = {
+  months: [
+    {
+      month: "2026-11",
+      villaCount: 1,
+      dueMinor: 3_000_000,
+      rows: [
+        {
+          villa: rows[0]!.villa,
+          contractor: nile,
+          fromRatio: 20,
+          toRatio: 50,
+          dueMinor: 3_000_000,
+          workOrderMinor: 10_000_000,
+          payableNow: true,
+        },
+      ],
+    },
+    {
+      month: "2026-12",
+      villaCount: 2,
+      dueMinor: 3_000_000,
+      rows: [
+        {
+          villa: rows[0]!.villa,
+          contractor: nile,
+          fromRatio: 50,
+          toRatio: 80,
+          dueMinor: 3_000_000,
+          workOrderMinor: 10_000_000,
+          payableNow: false,
+        },
+        {
+          villa: rows[1]!.villa,
+          contractor: null,
+          fromRatio: 0,
+          toRatio: 20,
+          dueMinor: 0,
+          workOrderMinor: null,
+          payableNow: true,
+        },
+      ],
+    },
+  ],
+  totalDueMinor: 6_000_000,
+}
+
 function renderPage(entry = "/monthly-progress", list = rows) {
   http.get.mockImplementation(async (url: string) => {
+    if (url === "/monthly-progress/months") {
+      return { data: { data: byMonth } }
+    }
     if (url === "/monthly-progress") {
       return {
         data: {
@@ -124,13 +184,16 @@ beforeEach(() => {
 })
 
 describe("Monthly Payments", () => {
-  it("asks for the villas owed money by default, and shows what each contractor is owed now", async () => {
+  it("asks for the villas owed money by default, and shows what each contractor is owed, month by month", async () => {
     renderPage()
 
     expect(await screen.findByText("Contractor payments")).toBeTruthy()
     expect(lastListParams().owed).toBe("true")
     expect(lastListParams().month).toBeUndefined()
-    expect(screen.getByText("What each contractor is owed now")).toBeTruthy()
+    expect(screen.getByText("What each contractor is owed")).toBeTruthy()
+    // Each month the work was finished in, with what it owes.
+    expect(screen.getByText(/November 2026: .*3,000/)).toBeTruthy()
+    expect(screen.getByText(/December 2026: .*3,000/)).toBeTruthy()
     expect(screen.getByTestId("total-due").textContent).toMatch(/6,000/)
     const card = screen.getByText("Contractor payments").closest("div.mb-4")!
     const nileButton = within(card as HTMLElement).getByRole("button", {
@@ -181,10 +244,50 @@ describe("Monthly Payments", () => {
     )
     const dialog = await screen.findByRole("dialog")
     expect(dialog.textContent).toMatch(/Nile Builders/)
-    expect(dialog.textContent).toMatch(/from 20% to 80%/)
-    expect(dialog.textContent).toMatch(/6,000/)
+    // The oldest month first.
+    expect(dialog.textContent).toMatch(/the work of November 2026/)
+    expect(dialog.textContent).toMatch(/from 20% to 50%/)
+    expect(dialog.textContent).toMatch(/3,000/)
     fireEvent.click(within(dialog).getByRole("button", { name: "Pay" }))
 
+    await waitFor(() =>
+      expect(http.post).toHaveBeenCalledWith("/villas/v2/progress-payments"),
+    )
+  })
+
+  it("arranges what is owed by work month, each month with its villas and total, and pays a villa's oldest month", async () => {
+    http.post.mockResolvedValue({
+      data: {
+        data: { ...lastPayment, id: "p2", ratio: 50, amountMinor: 3_000_000 },
+      },
+    })
+    renderPage("/monthly-progress?view=months")
+
+    const november = await screen.findByRole("region", {
+      name: "November 2026",
+    })
+    const december = screen.getByRole("region", { name: "December 2026" })
+    expect(within(november).getByText("1 villa")).toBeTruthy()
+    expect(within(december).getByText("2 villas")).toBeTruthy()
+    expect(within(november).getByText("20% to 50%")).toBeTruthy()
+    // V-2's December waits for its November; V-3 has nothing to pay without a Work Order Value.
+    expect(within(december).getByText("After its earlier month")).toBeTruthy()
+    expect(
+      (within(december).getByRole("button", {
+        name: "Pay villa V-3",
+      }) as HTMLButtonElement).disabled,
+    ).toBe(true)
+    expect(
+      http.get.mock.calls.find(([url]) => url === "/monthly-progress/months"),
+    ).toBeDefined()
+
+    fireEvent.click(
+      within(november).getByRole("button", { name: "Pay villa V-2" }),
+    )
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog.textContent).toMatch(/the work of November 2026/)
+    expect(dialog.textContent).toMatch(/from 20% to 50%/)
+    fireEvent.click(within(dialog).getByRole("button", { name: "Pay" }))
     await waitFor(() =>
       expect(http.post).toHaveBeenCalledWith("/villas/v2/progress-payments"),
     )

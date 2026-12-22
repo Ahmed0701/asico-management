@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/shared/ui/table"
 import type { VillaPaymentHistoryItem } from "../api"
+import { monthName } from "../lib/monthName"
 import PaymentApplicationMenu from "./PaymentApplicationMenu"
 
 type Props = {
@@ -74,6 +75,13 @@ export default function VillaPaymentHistoryTable({
                       ? formatDate(item.paidAt.slice(0, 10))
                       : formatDateTime(item.paidAt)}
                   </span>
+                  {item.workMonth && (
+                    <span className="text-xs text-muted-foreground">
+                      {t("villaPayments.workOf", {
+                        month: monthName(item.workMonth, i18n.language),
+                      })}
+                    </span>
+                  )}
                   {item.manual && (
                     <span className="justify-self-start">
                       <Badge tone="info">

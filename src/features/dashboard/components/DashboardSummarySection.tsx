@@ -29,6 +29,7 @@ import DashboardOpenWorksBreakdown from "./DashboardOpenWorksBreakdown"
 import DashboardUtcHint from "./DashboardUtcHint"
 import DashboardSmallWorksSection from "./DashboardSmallWorksSection"
 import DashboardOverdueOpenWorksSection from "./DashboardOverdueOpenWorksSection"
+import { contractorFirstName } from "@/features/contractors/lib/contractorName"
 
 export default function DashboardSummarySection({
   query,
@@ -497,10 +498,10 @@ export default function DashboardSummarySection({
                           to={`/contractors/${row.id}/summary`}
                           className="font-medium hover:underline"
                         >
-                          {row.name}
+                          {contractorFirstName(row.name)}
                         </Link>
                       ) : (
-                        row.name
+                        contractorFirstName(row.name)
                       )}
                     </TableCell>
                     <TableCell className="px-4 py-2 text-end tabular-nums">

@@ -56,6 +56,62 @@ describe("ContractorsTable", () => {
       </QueryClientProvider>,
     )
     expect(document.querySelector("img")).toBeNull()
-    expect(screen.getByText(xss)).toBeInTheDocument()
+    // The list shows the first name: the first word, as plain text.
+    expect(screen.getByText("<img")).toBeInTheDocument()
+  })
+
+  it("shows each contractor's Civil ID, or a dash when there is none", () => {
+    const qc = new QueryClient()
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <I18nextProvider i18n={i18n}>
+            <ContractorsTable
+              rows={[
+                {
+                  id: "c1",
+                  version: 1,
+                  name: "Nile",
+                  phone: "+12345",
+                  civilId: "285010112345",
+                  villaCount: 0,
+                  status: "ACTIVE",
+                  createdAt: "2026-01-01T00:00:00.000Z",
+                  updatedAt: "2026-01-01T00:00:00.000Z",
+                },
+                {
+                  id: "c2",
+                  version: 1,
+                  name: "Delta",
+                  phone: "+12346",
+                  civilId: null,
+                  villaCount: 0,
+                  status: "ACTIVE",
+                  createdAt: "2026-01-01T00:00:00.000Z",
+                  updatedAt: "2026-01-01T00:00:00.000Z",
+                },
+              ]}
+              isLoading={false}
+              nameSort="default"
+              createdSort="none"
+              onToggleNameSort={() => {}}
+              onToggleCreatedSort={() => {}}
+              canUpdate={false}
+              canDelete={false}
+              canSummary={false}
+              onEdit={() => {}}
+              onDelete={() => {}}
+              deleteDisabled={() => false}
+              deleteDisabledTitle={() => undefined}
+            />
+          </I18nextProvider>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    expect(
+      screen.getByRole("columnheader", { name: i18n.t("contractors.civilId") }),
+    ).toBeInTheDocument()
+    expect(screen.getByText("285010112345")).toBeInTheDocument()
+    expect(screen.getAllByRole("row")[2]).toHaveTextContent("-")
   })
 })

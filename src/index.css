@@ -552,6 +552,52 @@ button {
   }
 }
 
+/* ---------- Page change, loading bar, and the light on link cards ---------- */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.page-enter {
+  animation: page-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes loading-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+.top-loading-bar {
+  animation: loading-slide 1.1s ease-in-out infinite;
+}
+[dir='rtl'] .top-loading-bar {
+  animation-direction: reverse;
+}
+
+@layer components {
+  /* A card that is a link: a soft light of the accent follows the pointer over it (AppLayout sets --spot-x/--spot-y). */
+  a > [data-slot='card'] {
+    position: relative;
+    isolation: isolate;
+  }
+  a > [data-slot='card']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      260px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 65%
+    );
+    transition: opacity 0.25s ease;
+  }
+  a:hover > [data-slot='card']::after {
+    opacity: 1;
+  }
+}
+
 /* People who ask for less motion get none. */
 @media (prefers-reduced-motion: reduce) {
   *,

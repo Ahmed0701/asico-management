@@ -27,6 +27,7 @@ const history: VillaPaymentHistory = {
       paidBy: { id: "u1", name: "Sara" },
       manual: false,
       note: null,
+      workMonth: "2026-11",
     },
     {
       id: "p1",
@@ -39,6 +40,7 @@ const history: VillaPaymentHistory = {
       paidBy: null,
       manual: true,
       note: "Receipt 17",
+      workMonth: null,
     },
   ],
   summary: {
@@ -49,6 +51,9 @@ const history: VillaPaymentHistory = {
     unpaidProgress: 30,
     workOrderMinor: 10_000_000,
     dueMinor: 3_000_000,
+    months: [
+      { month: "2026-12", fromRatio: 70, toRatio: 100, dueMinor: 3_000_000 },
+    ],
   },
 }
 
@@ -98,7 +103,7 @@ beforeEach(() => {
 })
 
 describe("VillaPaymentHistoryCard", () => {
-  it("loads only when opened, then shows every payment and what is owed now", async () => {
+  it("loads only when opened, then shows every payment and what is owed, month by month", async () => {
     renderCard()
     expect(http.get).not.toHaveBeenCalled()
 
@@ -113,12 +118,14 @@ describe("VillaPaymentHistoryCard", () => {
     expect(rows[0]!.textContent).toMatch(/\+30%/)
     expect(rows[0]!.textContent).toMatch(/3,000/)
     expect(rows[0]!.textContent).toMatch(/Sara/)
+    expect(rows[0]!.textContent).toMatch(/Work of November 2026/)
     expect(rows[1]!.textContent).toMatch(/0% to 40%/)
     expect(screen.getByText("Total paid").nextSibling!.textContent).toMatch(
       /7,000/,
     )
-    expect(screen.getByText("Owed now").nextSibling!.textContent).toMatch(
-      /3,000/,
+    expect(screen.getByText("Owed").nextSibling!.textContent).toMatch(/3,000/)
+    expect(screen.getByText("December 2026").nextSibling!.textContent).toMatch(
+      /\+30%, .*3,000/,
     )
     // The latest payment is taken back; one entered by hand is deleted at any time.
     expect(within(rows[0]!).getByRole("button", { name: "Undo" })).toBeTruthy()

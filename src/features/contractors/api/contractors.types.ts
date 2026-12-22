@@ -9,6 +9,8 @@ export type Contractor = {
   email?: string | null
   // The Kuwaiti Civil ID (12 digits); null until entered.
   civilId?: string | null
+  // The full name, written on the payment paper; null until entered (the paper then writes the name).
+  fullName?: string | null
   status: PartyStatus
   villaCount: number
   createdAt: string
@@ -33,6 +35,7 @@ export type CreateContractorInput = {
   phone: string
   email?: string | null
   civilId?: string | null
+  fullName?: string | null
 }
 
 export type UpdateContractorInput = {
@@ -40,6 +43,7 @@ export type UpdateContractorInput = {
   phone?: string
   email?: string | null
   civilId?: string | null
+  fullName?: string | null
   status?: PartyStatus
 }
 

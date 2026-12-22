@@ -352,6 +352,32 @@ export function useVillaMewFollowUpMutation() {
   })
 }
 
+/** Stops the villa's work (with a reason) or, with reason null, starts it again. */
+export function useVillaWorkStopMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      id,
+      reason,
+      write,
+    }: {
+      id: string
+      reason: string | null
+      write: Parameters<typeof api.stopVillaWork>[2]
+    }) =>
+      reason === null
+        ? api.resumeVillaWork(id, write)
+        : api.stopVillaWork(id, reason, write),
+    onError: (err) => onVillasForbidden(qc, toApiError(err)),
+    onSuccess: (item) => {
+      patchVillaDetailFromListItem(qc, item)
+      invalidateVillaListsAndDashboard(qc)
+      // The Monthly Payments show which villas are stopped, and leave them out of the contractors' dues.
+      void qc.invalidateQueries({ queryKey: ["monthly-progress"] })
+    },
+  })
+}
+
 export function useUpdateVillaPhaseProgressMutation() {
   const qc = useQueryClient()
   return useMutation({

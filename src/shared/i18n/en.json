@@ -4,6 +4,7 @@
     "tagline": "Villa construction control room"
   },
   "common": {
+    "backToTop": "Back to top",
     "searchPick": "Type to search…",
     "noMatches": "No matches",
     "clear": "Clear",
@@ -148,6 +149,11 @@
     "recordCount": "{{count}} records"
   },
   "header": {
+    "searchPages": "Search pages",
+    "searchPlaceholder": "Type a page name…",
+    "searchEmpty": "No page matches your search",
+    "searchMove": "to move",
+    "searchOpen": "to open",
     "language": "Language",
     "theme": "Toggle theme",
     "light": "Light",
@@ -199,6 +205,7 @@
     "min8": "Use at least 8 characters",
     "min2": "Use at least 2 characters",
     "max100": "Use at most 100 characters",
+    "max200": "Use at most 200 characters",
     "passwordMaxBytes": "Password must be at most 72 characters",
     "passwordMatch": "Passwords do not match",
     "dateOrder": "Due date must be after the start date",
@@ -476,6 +483,8 @@
     "summaryColTargetDate": "Target date",
     "civilId": "Civil ID",
     "civilIdHint": "12 digits",
+    "fullName": "Full name",
+    "fullNameHint": "Written on the payment paper",
     "civilIdInvalid": "The Civil ID must be exactly 12 digits"
   },
   "engineers": {
@@ -577,6 +586,26 @@
     }
   },
   "villas": {
+    "workStop": {
+      "stop": "Stop work",
+      "resume": "Start work again",
+      "badge": "Work stopped",
+      "title": "Work on this villa is stopped",
+      "since": "Stopped on {{date}} by {{name}}",
+      "sinceNoUser": "Stopped on {{date}}",
+      "reason": "Reason",
+      "hint": "No work or payments can be added to this villa until it is started again. Notes and documents stay open.",
+      "dialogTitle": "Stop work on {{name}}",
+      "dialogBody": "While it is stopped, nobody can add open works, small works, labour, site reports, materials, payments or variation orders to this villa.",
+      "reasonPlaceholder": "For example: the owner has not paid the third payment",
+      "reasonRequired": "Write why the work is stopped",
+      "reasonTooLong": "Use at most 500 characters",
+      "resumeTitle": "Start work on {{name}} again?",
+      "resumeBody": "Work and payments can be added to this villa again.",
+      "stopped": "Work on {{name}} is stopped",
+      "resumed": "Work on {{name}} started again",
+      "payBlocked": "Work stopped, can't be paid"
+    },
     "mewNotScheduled": "Not scheduled",
     "mewDetails": "MEW details",
     "mewFollowUpStep": "MEW follow up",
@@ -1435,7 +1464,7 @@
   },
   "monthlyProgress": {
     "title": "Monthly Payments",
-    "subtitle": "What each villa's contractor is owed now: the progress since the villa's last payment times its Work Order Value. Pay a villa to record the progress paid up to, the next amount starts from there.",
+    "subtitle": "What each villa's contractor is owed, month by month: each month pays the progress finished in it, times the villa's Work Order Value. Pay a villa to pay its oldest month, the months after it are paid one by one.",
     "searchPlaceholder": "Search villa number, location or contractor…",
     "villaNumber": "Villa Number",
     "contractor": "Contractor",
@@ -1456,13 +1485,13 @@
     "onlyOwed": "Only villas owed money",
     "howItWorks": "Progress comes from the open works with the electrical phases and their ratios as they are now. Amount owed = (progress now - progress paid up to) × Work Order Value.",
     "payTitle": "Record payment",
-    "payBody": "Pay {{amount}} to {{contractor}} for villa {{name}}, the progress from {{from}}% to {{to}}%?",
+    "payBody": "Pay {{amount}} to {{contractor}} for villa {{name}}, the work of {{month}}, the progress from {{from}}% to {{to}}%?",
     "paid": "Paid {{amount}} for villa {{name}}.",
     "undoTitle": "Undo payment",
     "undoBody": "Take back the payment of {{amount}} for villa {{name}}? What it covered will be owed again.",
     "undone": "Payment for villa {{name}} taken back.",
     "duesTitle": "Contractor payments",
-    "duesSubtitle": "What each contractor is owed now",
+    "duesSubtitle": "What each contractor is owed",
     "duesTotal": "Total owed",
     "duesVillas_zero": "{{count}} villas",
     "duesVillas_one": "{{count}} villa",
@@ -1493,7 +1522,18 @@
     "monthPaid_two": "Paid {{amount}} to {{name}} for {{count}} villas.",
     "monthPaid_few": "Paid {{amount}} to {{name}} for {{count}} villas.",
     "monthPaid_many": "Paid {{amount}} to {{name}} for {{count}} villas.",
-    "monthPaid_other": "Paid {{amount}} to {{name}} for {{count}} villas."
+    "monthPaid_other": "Paid {{amount}} to {{name}} for {{count}} villas.",
+    "view": {
+      "villas": "By villa",
+      "months": "By month"
+    },
+    "byMonth": {
+      "total": "Month total",
+      "progress": "Progress finished",
+      "range": "{{from}}% to {{to}}%",
+      "waits": "After its earlier month",
+      "empty": "Nothing is owed."
+    }
   },
   "projectBudgets": {
     "title": "Projects Budgets",
@@ -1862,6 +1902,7 @@
     "summary": {
       "label": "MEW follow up at a glance",
       "all": "Villas on the list",
+      "notAdded": "Villas not added",
       "waiting": "Waiting for approval",
       "ready": "Ready for inspection",
       "inspection": "On MEW inspection",
@@ -2382,6 +2423,7 @@
       "villas_export": "Export villas",
       "villas_progress": "Set villa phase progress",
       "villas_inspection": "Manage MEW follow up and inspection",
+      "villas_stop": "Stop and restart work on villas",
       "villas_import": "Import villas from spreadsheet",
       "open-works_read": "View open works",
       "open-works_create": "Create open works",
@@ -2799,7 +2841,8 @@
     "count_other": "{{count}} payments",
     "progressNow": "Progress now",
     "paidUpTo": "Paid up to",
-    "owedNow": "Owed now",
+    "owedNow": "Owed",
+    "workOf": "Work of {{month}}",
     "totalPaid": "Total paid",
     "empty": "No payments to the contractor yet.",
     "date": "Date",
@@ -2808,7 +2851,7 @@
     "amount": "Amount",
     "paidBy": "Recorded by",
     "lastPaid": "Last paid on {{date}}.",
-    "payBody": "Pay {{amount}} for villa {{name}}, the progress from {{from}}% to {{to}}%?",
+    "payBody": "Pay {{amount}} for villa {{name}}, the work of {{month}}, the progress from {{from}}% to {{to}}%?",
     "exportExcel": "Export to Excel",
     "manual": {
       "add": "Add previous payment",

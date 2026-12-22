@@ -12,6 +12,7 @@ import VillaDetailSiteReportsPanel from "./VillaDetailSiteReportsPanel"
 import VillaDetailDocumentsPanel from "./VillaDetailDocumentsPanel"
 import VillaMaterialsPanel from "@/features/materials/components/VillaMaterialsPanel"
 import VillaStorePanel from "@/features/store/components/VillaStorePanel"
+import { contractorFirstName } from "@/features/contractors/lib/contractorName"
 
 type VillaTab = "openWorks" | "smallWorks" | "siteReports" | "materials" | "store" | "documents" | "contractors"
 
@@ -108,7 +109,7 @@ export default function VillaDetailTabbedPanel({
             {villa.contractor ? (
               <>
                 <p className="text-sm font-medium" dir="auto">
-                  {villa.contractor.name}
+                  {contractorFirstName(villa.contractor.name)}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground" dir="ltr">
                   {villa.contractor.phone}

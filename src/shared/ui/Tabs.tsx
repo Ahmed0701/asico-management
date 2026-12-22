@@ -13,7 +13,10 @@ export default function Tabs<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <div role="tablist" className="mb-5 flex gap-1 border-b border-border">
+    <div
+      role="tablist"
+      className="mb-5 inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-border/70 bg-muted/60 p-1 shadow-xs"
+    >
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -22,13 +25,19 @@ export default function Tabs<T extends string>({
           aria-selected={value === tab.id}
           onClick={() => onChange(tab.id)}
           className={cn(
-            "-mb-px border-b-2 px-3 py-2 text-sm font-medium transition",
+            "relative whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all duration-200",
             value === tab.id
-              ? "border-accent text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground",
+              ? "bg-card text-foreground shadow-sm ring-1 ring-border/60"
+              : "text-muted-foreground hover:bg-card/60 hover:text-foreground",
           )}
         >
           {tab.label}
+          {value === tab.id && (
+            <span
+              aria-hidden
+              className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent"
+            />
+          )}
         </button>
       ))}
     </div>

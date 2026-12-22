@@ -15,6 +15,7 @@ import {
 import { TableBodySkeleton } from "@/shared/ui/loading-skeletons"
 import { formatCalendarDateUtc } from "@/shared/lib/formatCalendarDateUtc"
 import type { DailyReport, DailyReportSortField } from "../api"
+import { contractorFirstName } from "@/features/contractors/lib/contractorName"
 
 function formatReportDate(iso: string): string {
   return formatCalendarDateUtc(`${iso}T00:00:00.000Z`)
@@ -143,7 +144,7 @@ export default function DailyReportsTable({
                   {row.workersCount}
                 </TableCell>
                 <TableCell className="px-4 py-3" dir="auto">
-                  <PersonCell name={row.contractor.name} />
+                  <PersonCell name={contractorFirstName(row.contractor.name)} />
                 </TableCell>
                 <TableCell className="px-4 py-3" dir="auto">
                   <PersonCell name={row.preparedBy.name} />

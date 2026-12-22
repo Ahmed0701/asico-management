@@ -13,6 +13,7 @@ import {
 } from "@/shared/ui/table"
 import type { DashboardOpenWorks } from "../api/dashboard.types"
 import { dashboardLinks } from "../lib/dashboardLinks"
+import { contractorFirstName } from "@/features/contractors/lib/contractorName"
 
 function formatEndDate(ymd: string): string {
   return formatCalendarDateUtc(`${ymd}T00:00:00.000Z`)
@@ -80,7 +81,9 @@ export default function DashboardOverdueOpenWorksSection({
                 {row.elecPhase.name}
               </TableCell>
               <TableCell className="px-4 py-2" dir="auto">
-                {row.contractor?.name ?? "-"}
+                {row.contractor
+                  ? contractorFirstName(row.contractor.name)
+                  : "-"}
               </TableCell>
               <TableCell className="px-4 py-2 tabular-nums">
                 {formatEndDate(row.endDate)}

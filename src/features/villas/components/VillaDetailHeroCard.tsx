@@ -25,6 +25,7 @@ import { clampProgressPercent } from "@/shared/lib/progressDisplay"
 import { Badge } from "@/shared/ui/Badge"
 import Button, { IconButton } from "@/shared/ui/Button"
 import { Card } from "@/shared/ui/PageHeader"
+import { contractorFirstName } from "@/features/contractors/lib/contractorName"
 
 type VillaDetailHeroCardProps = {
   villa: VillaDetail
@@ -35,6 +36,10 @@ type VillaDetailHeroCardProps = {
   canMewFollowUp: boolean
   mewFollowUpPending: boolean
   onToggleMewFollowUp: () => void
+  // Stopping the villa's work: shown to whoever holds villas:stop while the villa is working.
+  canStopWork?: boolean
+  workStopPending?: boolean
+  onStopWork?: () => void
 }
 
 const dateText = (day: string | null) =>
@@ -188,6 +193,9 @@ export default function VillaDetailHeroCard({
   canMewFollowUp,
   mewFollowUpPending,
   onToggleMewFollowUp,
+  canStopWork = false,
+  workStopPending = false,
+  onStopWork,
 }: VillaDetailHeroCardProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language === "ar" ? "ar-EG-u-nu-latn" : "en-GB"
@@ -229,6 +237,9 @@ export default function VillaDetailHeroCard({
                     {t(`villas.villaTypes.${villa.villaType}`)}
                   </Badge>
                 )}
+                {villa.workStop && (
+                  <Badge tone="danger">{t("villas.workStop.badge")}</Badge>
+                )}
               </div>
               {contextLine && (
                 <p className="mt-1 text-sm text-muted-foreground" dir="auto">
@@ -241,6 +252,17 @@ export default function VillaDetailHeroCard({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            {canStopWork && !villa.workStop && onStopWork && (
+              <Button
+                size="sm"
+                variant="danger"
+                icon="x"
+                disabled={workStopPending}
+                onClick={onStopWork}
+              >
+                {t("villas.workStop.stop")}
+              </Button>
+            )}
             {canMewFollowUp && (
               <Button
                 size="sm"
@@ -336,13 +358,17 @@ export default function VillaDetailHeroCard({
           sub={
             villa.contractor && (
               <PhoneLink
-                name={villa.contractor.name}
+                name={contractorFirstName(villa.contractor.name)}
                 phone={villa.contractor.phone}
               />
             )
           }
         >
-          <span dir="auto">{villa.contractor?.name ?? "-"}</span>
+          <span dir="auto">
+            {villa.contractor
+              ? contractorFirstName(villa.contractor.name)
+              : "-"}
+          </span>
         </Fact>
         <Fact
           icon={UserCog}

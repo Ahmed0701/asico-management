@@ -18,6 +18,7 @@ import {
   type VillaPaymentHistoryItem,
 } from "../api"
 import ManualPaymentFormModal from "./ManualPaymentFormModal"
+import { monthName } from "../lib/monthName"
 import VillaPaymentHistoryTable from "./VillaPaymentHistoryTable"
 
 type Props = {
@@ -117,6 +118,11 @@ export default function VillaPaymentHistoryCard({
               : kwd(summary.dueMinor),
           strong: summary.dueMinor > 0,
         },
+        // Each month owed for, with the progress finished in it and what that is worth.
+        ...summary.months.map((month) => ({
+          label: monthName(month.month, i18n.language),
+          value: `+${Math.round((month.toRatio - month.fromRatio) * 10) / 10}%, ${kwd(month.dueMinor)}`,
+        })),
         {
           label: t("villaPayments.totalPaid"),
           value: kwd(summary.totalPaidMinor),
@@ -237,10 +243,13 @@ export default function VillaPaymentHistoryCard({
         message={
           summary
             ? t("villaPayments.payBody", {
-                amount: kwd(summary.dueMinor),
+                amount: kwd(summary.months[0]?.dueMinor ?? summary.dueMinor),
                 name: villaNumber,
-                from: summary.paidProgress,
-                to: summary.currentProgress,
+                month: summary.months[0]
+                  ? monthName(summary.months[0].month, i18n.language)
+                  : "",
+                from: summary.months[0]?.fromRatio ?? summary.paidProgress,
+                to: summary.months[0]?.toRatio ?? summary.currentProgress,
               })
             : ""
         }

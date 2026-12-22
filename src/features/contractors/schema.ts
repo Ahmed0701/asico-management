@@ -17,6 +17,8 @@ export const contractorFormSchema = z.object({
         value.length >= 5 && value.length <= 20 && PHONE_PATTERN.test(value),
       { message: "validation.phoneInvalid" },
     ),
+  // The full name for the payment paper: optional, at most 200 characters.
+  fullName: z.string().trim().max(200, "validation.max200"),
   email: optionalEmailField,
   // The Kuwaiti Civil ID: empty, or exactly 12 digits.
   civilId: z

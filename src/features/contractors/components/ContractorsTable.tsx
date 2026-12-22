@@ -20,6 +20,7 @@ import { TableBodySkeleton } from "@/shared/ui/loading-skeletons"
 import DirectoryEmailDisplay from "@/shared/directory/DirectoryEmailDisplay"
 import DirectoryPartyStatusControls from "@/shared/directory/DirectoryPartyStatusControls"
 import type { Contractor } from "../api"
+import { contractorFirstName } from "../lib/contractorName"
 
 type ContractorProjectsCountProps = {
   id: string
@@ -84,11 +85,11 @@ export default function ContractorsTable({
   const navigate = useNavigate()
   const skeletonRows = 8
   const showActions = canUpdate || canDelete || canSummary
-  const colCount = showActions ? 6 : 5
+  const colCount = showActions ? 7 : 6
 
   return (
     <div className="list-surface overflow-hidden">
-      <Table className="min-w-160">
+      <Table className="min-w-180">
         <TableHeader>
           <TableRow className="list-head-row">
             <TableHead className="px-4 py-2.5 font-medium">
@@ -125,6 +126,9 @@ export default function ContractorsTable({
             </TableHead>
             <TableHead className="px-4 py-2.5 font-medium">
               {t("directory.email")}
+            </TableHead>
+            <TableHead className="px-4 py-2.5 font-medium">
+              {t("contractors.civilId")}
             </TableHead>
             <TableHead className="px-4 py-2.5 font-medium">
               {t("contractors.projectsCount")}
@@ -177,14 +181,14 @@ export default function ContractorsTable({
               <TableRow key={row.id}>
                 <TableCell className="px-4 py-3">
                   <span className="flex min-w-0 items-center gap-2">
-                    <Avatar name={row.name} />
+                    <Avatar name={contractorFirstName(row.name)} />
                     <Link
                       to={`/contractors/${row.id}`}
                       state={{ listSearch: location.search }}
                       dir="auto"
                       className="font-medium hover:underline"
                     >
-                      {row.name}
+                      {contractorFirstName(row.name)}
                     </Link>
                   </span>
                 </TableCell>
@@ -193,6 +197,9 @@ export default function ContractorsTable({
                 </TableCell>
                 <TableCell className="px-4 py-3">
                   <DirectoryEmailDisplay value={row.email} />
+                </TableCell>
+                <TableCell className="px-4 py-3 whitespace-nowrap tabular-nums">
+                  <span dir="ltr">{row.civilId || "-"}</span>
                 </TableCell>
                 <TableCell className="px-4 py-3 tabular-nums">
                   <ContractorProjectsCount id={row.id} count={row.villaCount} />

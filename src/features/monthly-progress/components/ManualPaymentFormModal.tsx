@@ -262,6 +262,7 @@ export default function ManualPaymentFormModal({
               label={t("monthlyProgress.contractor")}
               value={values.contractorId}
               onChange={set("contractorId")}
+              fullNames
             />
             <p className="text-xs text-muted-foreground">
               {t("villaPayments.manual.contractorHint")}

@@ -19,6 +19,7 @@ import { formatCalendarDateUtc } from "@/shared/lib/formatCalendarDateUtc"
 import type { SmallWork, SmallWorkSortField } from "../api"
 import SmallWorkAlertBadge from "./SmallWorkAlertBadge"
 import SmallWorkStatusBadge from "./SmallWorkStatusBadge"
+import { contractorFirstName } from "@/features/contractors/lib/contractorName"
 
 function formatCalendarDay(iso: string): string {
   return formatCalendarDateUtc(`${iso}T00:00:00.000Z`)
@@ -166,7 +167,7 @@ export default function SmallWorksTable({
                   </TableCell>
                 )}
                 <TableCell className="px-4 py-3" dir="auto">
-                  <PersonCell name={row.contractor.name} />
+                  <PersonCell name={contractorFirstName(row.contractor.name)} />
                 </TableCell>
                 <TableCell className="px-4 py-3 tabular-nums">
                   {formatCalendarDay(row.startDate)}

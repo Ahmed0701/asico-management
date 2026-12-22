@@ -3,6 +3,7 @@ import { cn } from "@/shared/lib/cn"
 import {
   Building2,
   CircleCheck,
+  CirclePlus,
   ClipboardCheck,
   Clock,
   type LucideIcon,
@@ -14,14 +15,21 @@ type Props = {
   rows: VillaListItem[]
   /** Every villa on the list (all pages). */
   total: number | undefined
+  /** The villas not on follow up, not in inspection and not passed: the ones that can still be added. */
+  notAdded: number | undefined
 }
 
 const TILES: {
-  stage: MewStage | "all"
+  stage: MewStage | "all" | "notAdded"
   icon: LucideIcon
   tone: string
 }[] = [
   { stage: "all", icon: Building2, tone: "bg-accent/10 text-accent" },
+  {
+    stage: "notAdded",
+    icon: CirclePlus,
+    tone: "bg-muted text-muted-foreground",
+  },
   { stage: "waiting", icon: Clock, tone: "bg-progress-soft text-progress" },
   { stage: "ready", icon: CircleCheck, tone: "bg-success-soft text-success" },
   { stage: "inspection", icon: ClipboardCheck, tone: "bg-open-soft text-open" },
@@ -30,14 +38,17 @@ const TILES: {
 /**
  * Where the villas on MEW follow up stand: how many there are, how many still wait for a MEW approval, how many are
  * approved and ready to be sent for inspection, and how many are on the inspection list. The three stages count the villas
- * shown (the page), the first tile every villa on the list.
+ * shown (the page), the first tile every villa on the list, and the second the villas not added yet (not on follow up,
+ * not in inspection, not passed).
  */
-export default function MewFollowUpSummary({ rows, total }: Props) {
+export default function MewFollowUpSummary({ rows, total, notAdded }: Props) {
   const { t } = useTranslation()
-  const count = (stage: MewStage | "all") =>
+  const count = (stage: MewStage | "all" | "notAdded") =>
     stage === "all"
       ? (total ?? rows.length)
-      : rows.filter((row) => mewStageOf(row) === stage).length
+      : stage === "notAdded"
+        ? (notAdded ?? "-")
+        : rows.filter((row) => mewStageOf(row) === stage).length
   const partial = total !== undefined && total > rows.length
 
   return (
@@ -45,7 +56,7 @@ export default function MewFollowUpSummary({ rows, total }: Props) {
       aria-label={t("mewFollowUp.summary.label")}
       className="mb-4 grid gap-2"
     >
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         {TILES.map((tile) => (
           <li
             key={tile.stage}

@@ -13,6 +13,7 @@ import {
 } from "@/shared/ui/table"
 import type { DashboardSmallWorks } from "../api/dashboard.types"
 import { dashboardLinks } from "../lib/dashboardLinks"
+import { contractorFirstName } from "@/features/contractors/lib/contractorName"
 
 function formatEndDate(ymd: string): string {
   return formatCalendarDateUtc(`${ymd}T00:00:00.000Z`)
@@ -75,7 +76,7 @@ export default function DashboardSmallWorksSection({
                 {row.description}
               </TableCell>
               <TableCell className="px-4 py-2" dir="auto">
-                {row.contractor.name}
+                {contractorFirstName(row.contractor.name)}
               </TableCell>
               <TableCell className="px-4 py-2 tabular-nums">
                 {formatEndDate(row.endDate)}

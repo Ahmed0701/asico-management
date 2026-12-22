@@ -5,6 +5,8 @@ import type {
   DonePayments,
   MonthlyProgressParams,
   MonthlyProgressResponse,
+  OwedByMonth,
+  OwedByMonthFilters,
   ManualPaymentInput,
   ProgressPayment,
   VillaPaymentHistory,
@@ -34,6 +36,22 @@ export async function listMonthlyProgress(
     signal,
   })
   return { data: res.data.data, meta: res.data.meta, summary: res.data.summary }
+}
+
+/** What is owed grouped by the month the work was finished in, the oldest month first. */
+export async function getOwedByMonth(
+  filters: OwedByMonthFilters,
+  signal?: AbortSignal,
+): Promise<OwedByMonth> {
+  const params: Record<string, string> = {}
+  if (filters.search) params.search = filters.search
+  if (filters.contractorId) params.contractorId = filters.contractorId
+  return unwrap(
+    api.get<ApiSuccess<OwedByMonth>>("/monthly-progress/months", {
+      params,
+      signal,
+    }),
+  )
 }
 
 /** A villa's payments, the latest first, and what is owed now. */

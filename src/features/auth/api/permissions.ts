@@ -11,6 +11,7 @@ export const ALL_PERMISSION_CODES = [
   "villas:progress",
   "villas:inspection",
   "villas:import",
+  "villas:stop",
   "open-works:read",
   "open-works:create",
   "open-works:update",

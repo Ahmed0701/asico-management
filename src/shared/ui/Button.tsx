@@ -15,8 +15,10 @@ const motionSafe =
   "motion-reduce:transition-none transition-all duration-300 ease-in-out"
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-primary-foreground hover:opacity-90",
-  secondary: "border border-border bg-card text-foreground hover:bg-muted",
+  primary:
+    "bg-primary text-primary-foreground shadow-sm hover:-translate-y-px hover:opacity-95 hover:shadow-md motion-reduce:hover:translate-y-0",
+  secondary:
+    "border border-border bg-card text-foreground shadow-xs hover:border-accent/30 hover:bg-muted",
   ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
   success: `bg-success text-success-foreground hover:opacity-90 ${motionSafe}`,
   danger: cn(
@@ -40,13 +42,19 @@ export default function Button({
       type="button"
       {...rest}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
+        "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
         size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-4 text-sm",
         variants[variant],
         className,
       )}
     >
-      {icon && <Icon name={icon} size={size === "sm" ? 14 : 16} />}
+      {icon && (
+        <Icon
+          name={icon}
+          size={size === "sm" ? 14 : 16}
+          className="transition-transform duration-200 group-hover/button:scale-110"
+        />
+      )}
       {children}
     </button>
   )

@@ -28,6 +28,8 @@ export type ProgressPayment = {
   /** Entered by hand (a payment made before the system). */
   manual: boolean
   note: string | null
+  /** The month whose finished work it paid for ("2026-11"); null for older and hand-entered payments. */
+  workMonth: string | null
 }
 
 /** A payment made before the system: its day (YYYY-MM-DD), the progress it paid up to, the amount in KWD fils, the
@@ -52,6 +54,8 @@ export type VillaPaymentHistorySummary = {
   unpaidProgress: number
   workOrderMinor: number | null
   dueMinor: number
+  /** What is owed month by month, the oldest first. */
+  months: OwedMonth[]
 }
 
 export type VillaPaymentHistory = {
@@ -60,8 +64,20 @@ export type VillaPaymentHistory = {
 }
 
 /**
+ * One month a villa's contractor is owed for: the progress finished in it, and what that is worth (KWD fils). The months
+ * are paid one by one, the oldest first.
+ */
+export type OwedMonth = {
+  /** "2026-11" */
+  month: string
+  fromRatio: number
+  toRatio: number
+  dueMinor: number
+}
+
+/**
  * One villa: its progress now and when its open works last changed, its last payment, and what its contractor is owed
- * now (the progress since that payment times the Work Order Value).
+ * month by month (each month the progress finished in it, times the Work Order Value).
  */
 export type MonthlyProgressItem = {
   villa: MonthlyProgressVilla
@@ -73,8 +89,12 @@ export type MonthlyProgressItem = {
   unpaidProgress: number
   /** KWD fils; null when not entered on the Villa Budget. */
   workOrderMinor: number | null
-  /** KWD fils. */
+  /** KWD fils, all months together. */
   dueMinor: number
+  /** What is owed month by month, the oldest first. */
+  months: OwedMonth[]
+  /** The villa's work is stopped: nothing can be paid on it until it is started again. */
+  workStopped: boolean
 }
 
 /** One contractor: its villas with something owed, and the total. */
@@ -91,6 +111,40 @@ export type MonthlyProgressSummary = {
   /** Villas with unpaid progress but no Work Order Value. */
   missingWorkOrderCount: number
   contractors: MonthlyContractorDue[]
+}
+
+/** One villa in a work month: the progress finished in that month and what it is worth (KWD fils). */
+export type OwedByMonthRow = {
+  villa: MonthlyProgressVilla
+  contractor: MonthlyProgressContractor | null
+  fromRatio: number
+  toRatio: number
+  dueMinor: number
+  workOrderMinor: number | null
+  /** The villa's oldest owed month, on a villa that is not stopped: the one paying the villa pays now. */
+  payableNow: boolean
+  /** The villa's work is stopped: none of its months can be paid until it is started again. */
+  workStopped: boolean
+}
+
+/** One work month: its villas (by villa number) and their total. */
+export type OwedMonthGroup = {
+  month: string
+  villaCount: number
+  dueMinor: number
+  rows: OwedByMonthRow[]
+}
+
+/** What is owed grouped by work month, the oldest first. */
+export type OwedByMonth = {
+  months: OwedMonthGroup[]
+  totalDueMinor: number
+}
+
+/** The filters the by-month view shares with the list. */
+export type OwedByMonthFilters = {
+  search?: string
+  contractorId?: string
 }
 
 export type MonthlyProgressParams = {

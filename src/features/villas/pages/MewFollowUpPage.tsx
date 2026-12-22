@@ -188,7 +188,11 @@ export default function MewFollowUpPage() {
           ) : undefined
         }
       />
-      <MewFollowUpSummary rows={rows} total={meta?.total} />
+      <MewFollowUpSummary
+        rows={rows}
+        total={meta?.total}
+        notAdded={villaOptions?.length}
+      />
       <ListToolbar
         search={{
           value: searchDraft,

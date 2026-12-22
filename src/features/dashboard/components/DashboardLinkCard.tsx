@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { cn } from "@/shared/lib/cn"
+import CountUp from "@/shared/ui/CountUp"
 import Icon from "@/shared/ui/Icon"
 import { Card, type CardTone } from "@/shared/ui/PageHeader"
 
@@ -51,7 +52,7 @@ export default function DashboardLinkCard({
             valueClassName,
           )}
         >
-          {value}
+          <CountUp value={value} />
         </p>
         {help && <p className="mt-2 text-xs text-muted-foreground">{help}</p>}
       </Card>

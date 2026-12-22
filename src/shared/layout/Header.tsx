@@ -9,6 +9,7 @@ import { useUiStore } from "../lib/store"
 import { IconButton } from "../ui/Button"
 import Icon from "../ui/Icon"
 import Menu, { MenuItem } from "../ui/Menu"
+import CommandPalette from "./CommandPalette"
 import { NAV_ICONS, findNavItem } from "./navItems"
 
 // The look every round button of the header shares: a small tile like the sidebar's icons.
@@ -127,6 +128,8 @@ export default function Header() {
       <CurrentPage />
 
       <div className="flex-1" />
+
+      <CommandPalette />
 
       <TodayChip />
 

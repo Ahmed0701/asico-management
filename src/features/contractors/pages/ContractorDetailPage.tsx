@@ -15,6 +15,7 @@ import DirectoryEmailDisplay from "@/shared/directory/DirectoryEmailDisplay"
 import type { Contractor } from "../api"
 import ContractorFormModal from "../components/ContractorFormModal"
 import ContractorsListErrorBanner from "../components/ContractorsListErrorBanner"
+import { contractorFirstName } from "../lib/contractorName"
 
 export default function ContractorDetailPage() {
   const { t } = useTranslation()
@@ -115,7 +116,7 @@ export default function ContractorDetailPage() {
         </p>
       )}
       <PageHeader
-        title={contractor.name}
+        title={contractorFirstName(contractor.name)}
         actions={
           <div className="flex flex-wrap gap-2">
             {canSummary && (
@@ -164,6 +165,9 @@ export default function ContractorDetailPage() {
           </DetailField>
           <DetailField boxed label={t("directory.email")}>
             <DirectoryEmailDisplay value={contractor.email} />
+          </DetailField>
+          <DetailField boxed label={t("contractors.fullName")}>
+            <span dir="auto">{contractor.fullName || "-"}</span>
           </DetailField>
           <DetailField boxed label={t("contractors.civilId")}>
             <span dir="ltr">{contractor.civilId || "-"}</span>

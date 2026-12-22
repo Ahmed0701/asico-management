@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/shared/ui/table"
 import type { MonthlyProgressItem, MonthlyProgressSortField } from "../api"
+import { monthName } from "../lib/monthName"
 
 type SortMode = "asc" | "desc" | "none"
 
@@ -241,6 +242,16 @@ export default function MonthlyProgressTable({
                   dir="ltr"
                 >
                   {row.dueMinor > 0 ? kwd(row.dueMinor) : "-"}
+                  {row.months.length > 0 && (
+                    <ul className="mt-1 grid gap-0.5 text-xs font-normal text-muted-foreground">
+                      {row.months.map((month) => (
+                        <li key={month.month}>
+                          {monthName(month.month, i18n.language)}
+                          {row.months.length > 1 && `: ${kwd(month.dueMinor)}`}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </TableCell>
                 {showToggle && (
                   <TableCell className="px-3 py-3">
@@ -287,6 +298,14 @@ function PaidToggle({
 }: PaidToggleProps) {
   const { t } = useTranslation()
   const paid = row.lastPayment !== null && row.unpaidProgress <= 0
+  // A villa whose work is stopped cannot be paid: it says so in place of the toggle.
+  if (!paid && row.workStopped) {
+    return (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-danger-soft px-2 py-1 text-xs font-medium text-danger">
+        {t("villas.workStop.payBlocked")}
+      </span>
+    )
+  }
   const canSwitch = paid ? canUndo : canPay && row.dueMinor > 0
   const label = t(paid ? "monthlyProgress.undoOf" : "monthlyProgress.payOf", {
     name: row.villa.villaNumber,
