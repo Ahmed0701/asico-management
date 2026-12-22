@@ -156,7 +156,7 @@ export default function VillasTable({
                 }
               >
                 <TableCell className="px-4 py-3">
-                  <div className="flex min-w-0 items-center gap-2">
+                  <div className="flex min-w-0 flex-col items-start gap-1">
                     <VillaCell
                       villaNumber={row.villaNumber}
                       id={canLinkDetail ? row.id : undefined}
